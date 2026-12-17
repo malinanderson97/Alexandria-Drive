@@ -1,0 +1,3 @@
+# Doomsday
+
+An offline survival library (Kiwix) plus local AI agents, and a design for a solar and hand-crank powered handheld computer to run them.
