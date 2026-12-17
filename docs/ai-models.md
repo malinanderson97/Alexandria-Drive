@@ -2,7 +2,7 @@
 
 Status: draft, from research in December 2026. Nothing is locked in until we benchmark on the real hardware.
 
-Full research write-up: https://claude.ai/artifact/94zSbJFG2XbJNHXTvqfW78
+Full research write-up: [ai-model-research.md](ai-model-research.md)
 
 ## Goals
 
