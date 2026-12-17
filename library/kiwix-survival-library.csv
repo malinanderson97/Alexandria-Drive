@@ -1,0 +1,66 @@
+tier,section,name,flavour,title,size_gb,date,why,download
+core,Encyclopedia,wikipedia_en_all,nopic,Wikipedia,52.691,2026-06-17,"All of English Wikipedia, text only (swap for maxi on the base station)",https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_all_nopic_2026-06.zim
+core,Encyclopedia,wikibooks_en_all,maxi,Wikibooks,4.74,2026-10-25,Open textbooks and how-to manuals,https://lb.download.kiwix.org/zim/wikibooks/wikibooks_en_all_maxi_2026-10.zim
+core,Medical,wikipedia_en_medicine,maxi,WikiMed Medical Encyclopedia,1.864,2026-10-10,"WikiMed, ~70k medical articles with images",https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi_2026-10.zim
+core,Medical,mdwiki_en_all,maxi,MDWiki Medical Encyclopedia,2.303,2025-11-12,"Curated, doctor-reviewed medical encyclopedia",https://lb.download.kiwix.org/zim/other/mdwiki_en_all_maxi_2025-11.zim
+core,Medical,quickguidesformedicine_en_all,,Surviving Residency,0.528,2026-11-30,Quick clinical guides,https://lb.download.kiwix.org/zim/videos/quickguidesformedicine_en_all_2026-11.zim
+core,Medical,irp.fas.org_en_military-medicine,,Military Medicine,0.065,2026-10-31,Military field medicine manuals,https://lb.download.kiwix.org/zim/zimit/irp.fas.org_en_military-medicine_2026-10.zim
+core,Medical,zimgit-medicine_en,,Medical Library,0.07,2024-08-29,Field and emergency medicine books,https://lb.download.kiwix.org/zim/other/zimgit-medicine_en_2024-08.zim
+core,Medical,nhs.uk_en_medicines,,NHS' Medicines A to Z,0.015,2026-09-18,"NHS medicines A to Z: doses, uses, side effects",https://lb.download.kiwix.org/zim/zimit/nhs.uk_en_medicines_2026-09b.zim
+core,Medical,wikivet.net_en_all,maxi,WikiVet,0.057,2026-07-09,Veterinary medicine for animals and livestock,https://lb.download.kiwix.org/zim/other/wikivet.net_en_all_maxi_2026-07a.zim
+core,Medical,medicalsciences.stackexchange.com_en_all,,Medical Sciences Q&A,0.061,2026-10-20,Medical Q&A,https://lb.download.kiwix.org/zim/stack_exchange/medicalsciences.stackexchange.com_en_all_2026-10.zim
+core,Survival and preparedness,zimgit-post-disaster_en,,Post Disaster Resource Library,0.645,2024-05-25,Post-disaster resource library,https://lb.download.kiwix.org/zim/other/zimgit-post-disaster_en_2024-05.zim
+core,Survival and preparedness,zimgit-water_en,,Water Treatment Library,0.021,2024-08-29,Water collection and purification,https://lb.download.kiwix.org/zim/other/zimgit-water_en_2024-08.zim
+core,Survival and preparedness,zimgit-food-preparation_en,,Food for Preppers,0.098,2025-04-11,Food for preppers,https://lb.download.kiwix.org/zim/other/zimgit-food-preparation_en_2025-04.zim
+core,Survival and preparedness,zimgit-knots_en,,A Library of Knots,0.028,2024-08-29,"Knots, lashings, sutures",https://lb.download.kiwix.org/zim/other/zimgit-knots_en_2024-08.zim
+core,Survival and preparedness,wikipedia_en_knots,maxi,Knots by Wikipedia,0.014,2026-10-18,Knots from Wikipedia,https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_knots_maxi_2026-10.zim
+core,Survival and preparedness,beready.campaign.gov.uk_en_all,,Be ready UK,0.166,2026-11-26,UK government preparedness guide,https://lb.download.kiwix.org/zim/zimit/beready.campaign.gov.uk_en_all_2026-11a.zim
+core,Survival and preparedness,ready.gov_en_all,,Ready.gov,2.064,2026-10-14,"US disaster planning (fire, flood, kits)",https://lb.download.kiwix.org/zim/zimit/ready.gov_en_all_2026-10.zim
+core,Survival and preparedness,usda-2015_en,,USDA Guide to Home Canning,0.02,2025-04-11,USDA guide to home canning,https://lb.download.kiwix.org/zim/other/usda-2015_en_2025-04.zim
+core,Survival and preparedness,outdoors.stackexchange.com_en_all,,The Great Outdoors Q&A,0.142,2026-10-20,Outdoors and wilderness Q&A,https://lb.download.kiwix.org/zim/stack_exchange/outdoors.stackexchange.com_en_all_2026-10.zim
+core,Food and farming,gardenology_en_all,,Gardenology,0.112,2026-09-09,Plant and garden encyclopedia,https://lb.download.kiwix.org/zim/other/gardenology.org_en_all_2026-09.zim
+core,Food and farming,gardening.stackexchange.com_en_all,,Gardening & Landscaping Q&A,0.933,2026-10-19,Gardening Q&A,https://lb.download.kiwix.org/zim/stack_exchange/gardening.stackexchange.com_en_all_2026-10.zim
+core,Food and farming,cooking.stackexchange.com_en_all,,Cooking Q&A (Seasoned Advice),0.238,2026-10-19,Cooking and food safety Q&A,https://lb.download.kiwix.org/zim/stack_exchange/cooking.stackexchange.com_en_all_2026-10.zim
+core,Food and farming,homebrew.stackexchange.com_en_all,,Homebrewing Q&A,0.037,2026-10-20,"Brewing, fermenting",https://lb.download.kiwix.org/zim/stack_exchange/homebrew.stackexchange.com_en_all_2026-10.zim
+core,Food and farming,pets.stackexchange.com_en_all,,Pets Q&A,0.087,2026-10-20,Animal care Q&A,https://lb.download.kiwix.org/zim/stack_exchange/pets.stackexchange.com_en_all_2026-10.zim
+core,Rebuilding and technology,wikiciv_en_all,maxi,WikiCiv,0.005,2025-11-07,Manual for rebuilding civilisation from scratch,https://lb.download.kiwix.org/zim/other/wikiciv_en_all_maxi_2025-11.zim
+core,Rebuilding and technology,appropedia_en_all,maxi,Appropedia,0.582,2026-02-26,Appropriate technology and sustainable living,https://lb.download.kiwix.org/zim/other/appropedia_en_all_maxi_2026-02.zim
+core,Rebuilding and technology,cd3wdproject.org_en_all,,CD3WD Project,0.573,2026-11-07,900+ technical documents for developing regions,https://lb.download.kiwix.org/zim/zimit/cd3wdproject.org_en_all_2026-11.zim
+core,Rebuilding and technology,energypedia_en_all,maxi,energypedia,0.8,2026-06-20,Off-grid and renewable energy,https://lb.download.kiwix.org/zim/other/energypedia_en_all_maxi_2026-06.zim
+core,Rebuilding and technology,solar.lowtechmagazine.com_mul_all,,Solar Powered LowTech Magazine,0.701,2025-01-02,Low-tech solutions,https://lb.download.kiwix.org/zim/zimit/solar.lowtechmagazine.com_mul_all_2025-01.zim
+core,Rebuilding and technology,sustainability.stackexchange.com_en_all,,Sustainable Living Q&A,0.028,2026-10-20,Sustainable living Q&A,https://lb.download.kiwix.org/zim/stack_exchange/sustainability.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,ifixit_en_all,,iFixit in English,4.261,2026-12-10,Repair guides for almost everything,https://lb.download.kiwix.org/zim/ifixit/ifixit_en_all_2026-12.zim
+core,Repair and making,diy.stackexchange.com_en_all,,Home Improvement Q&A,2.086,2026-10-19,"Home repair, plumbing, wiring Q&A",https://lb.download.kiwix.org/zim/stack_exchange/diy.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,electronics.stackexchange.com_en_all,,Electronics Q&A,4.261,2026-10-19,Electronics and electrical Q&A,https://lb.download.kiwix.org/zim/stack_exchange/electronics.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,mechanics.stackexchange.com_en_all,,Motor Vehicle Mechanics,0.342,2026-10-20,Vehicle repair Q&A,https://lb.download.kiwix.org/zim/stack_exchange/mechanics.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,bicycles.stackexchange.com_en_all,,Bicycles Q&A,0.499,2026-10-19,Bike repair Q&A,https://lb.download.kiwix.org/zim/stack_exchange/bicycles.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,woodworking.stackexchange.com_en_all,,Woodworking Q&A,0.107,2026-10-20,Woodworking Q&A,https://lb.download.kiwix.org/zim/stack_exchange/woodworking.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,crafts.stackexchange.com_en_all,,Arts & Crafts Q&A,0.059,2026-10-20,Crafts Q&A,https://lb.download.kiwix.org/zim/stack_exchange/crafts.stackexchange.com_en_all_2026-10.zim
+core,Repair and making,ham.stackexchange.com_en_all,,Amateur Radio Q&A,0.077,2026-10-20,Amateur radio Q&A (comms when networks are down),https://lb.download.kiwix.org/zim/stack_exchange/ham.stackexchange.com_en_all_2026-10.zim
+core,Science,chemistry.stackexchange.com_en_all,,Chemistry Q&A,0.42,2026-10-19,Chemistry Q&A,https://lb.download.kiwix.org/zim/stack_exchange/chemistry.stackexchange.com_en_all_2026-10.zim
+core,Science,biology.stackexchange.com_en_all,,Biology Q&A,0.425,2026-10-19,Biology Q&A,https://lb.download.kiwix.org/zim/stack_exchange/biology.stackexchange.com_en_all_2026-10.zim
+core,Science,libretexts.org_en_med,,Medicine LibreTexts,1.193,2025-01-16,Medicine textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_med_2025-01.zim
+core,Maps,maps_en_united-kingdom,,United Kingdom,1.907,2026-06-12,Offline UK road map,https://lb.download.kiwix.org/zim/maps/maps_en_united-kingdom_2026-06.zim
+extended,Encyclopedia,wiktionary_en_all,nopic,Wiktionary,14.848,2026-11-02,Full English dictionary,https://lb.download.kiwix.org/zim/wiktionary/wiktionary_en_all_nopic_2026-11.zim
+extended,Encyclopedia,wikiversity_en_all,maxi,Wikiversity,2.11,2026-11-02,Tutorials and courses,https://lb.download.kiwix.org/zim/wikiversity/wikiversity_en_all_maxi_2026-11.zim
+extended,Medical,medcoe.army.mil_en_borden,,Borden Institute,6.125,2026-12-03,Borden Institute textbooks of military medicine,https://lb.download.kiwix.org/zim/zimit/medcoe.army.mil_en_borden_2026-12c.zim
+extended,Medical,gutenberg_en_lcc-r,,Project Gutenberg Library,1.533,2026-11-13,Gutenberg: medicine books,https://lb.download.kiwix.org/zim/books/gutenberg_en_lcc-r_2026-11a.zim
+extended,Survival and preparedness,armypubs_en_all,,Army Publishing Directorate,8.232,2024-12-06,US Army field manuals and publications,https://lb.download.kiwix.org/zim/zimit/armypubs_en_all_2024-12.zim
+extended,Survival and preparedness,lrnselfreliance_en_all,,Learning Self-Reliance,3.974,2026-09-26,"Self-reliance, beekeeping videos",https://lb.download.kiwix.org/zim/videos/lrnselfreliance_en_all_2026-09.zim
+extended,Survival and preparedness,canadian-prepper_en_preppingfood,,Canadian prepper,2.195,2026-10-21,Video: long-term food storage,https://lb.download.kiwix.org/zim/videos/canadian-prepper_en_preppingfood_2026-10.zim
+extended,Survival and preparedness,canadian-prepper_en_winterprepping,,Canadian prepper,1.342,2026-08-26,Video: winter survival,https://lb.download.kiwix.org/zim/videos/canadian-prepper_en_winterprepping_2026-08.zim
+extended,Survival and preparedness,urban-prepper_en_all,,Urban Prepper,2.184,2026-11-27,Emergency preparedness videos,https://lb.download.kiwix.org/zim/videos/urban-prepper_en_all_2026-11a.zim
+extended,Survival and preparedness,trueprepper.com_en_all,,True prepper,1.424,2026-05-04,Prepping articles,https://lb.download.kiwix.org/zim/other/trueprepper.com_en_all_2026-05.zim
+extended,Food and farming,gutenberg_en_lcc-s,,Project Gutenberg Library,3.422,2026-11-13,Gutenberg: agriculture books,https://lb.download.kiwix.org/zim/books/gutenberg_en_lcc-s_2026-11a.zim
+extended,Repair and making,gutenberg_en_lcc-t,,Project Gutenberg Library,9.566,2026-11-13,Gutenberg: technology books,https://lb.download.kiwix.org/zim/books/gutenberg_en_lcc-t_2026-11a.zim
+extended,Science,gutenberg_en_lcc-q,,Project Gutenberg Library,12.883,2026-11-13,Gutenberg: science books,https://lb.download.kiwix.org/zim/books/gutenberg_en_lcc-q_2026-11a.zim
+extended,Science,physics.stackexchange.com_en_all,,Physics Q&A,1.839,2026-10-20,Physics Q&A,https://lb.download.kiwix.org/zim/stack_exchange/physics.stackexchange.com_en_all_2026-10.zim
+extended,Science,libretexts.org_en_bio,,Biology LibreTexts,2.241,2025-01-16,Biology textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_bio_2025-01.zim
+extended,Science,libretexts.org_en_chem,,Chemistry LibreTexts,2.183,2025-01-16,Chemistry textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_chem_2025-01.zim
+extended,Science,libretexts.org_en_eng,,Engineering LibreTexts,0.678,2025-01-16,Engineering textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_eng_2025-01.zim
+extended,Science,libretexts.org_en_phys,,Physics LibreTexts,0.56,2026-01-16,Physics textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_phys_2026-01.zim
+extended,Science,libretexts.org_en_math,,Mathematics LibreTexts,0.831,2026-01-16,Maths textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_math_2026-01.zim
+extended,Science,libretexts.org_en_geo,,Geosciences LibreTexts,1.188,2026-01-16,Geosciences textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_geo_2026-01.zim
+extended,Science,libretexts.org_en_workforce,,Workforce LibreTexts,0.514,2026-01-16,Trades and workforce textbooks,https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_workforce_2026-01.zim
+extended,Science,phet_en_all,,PhET Interactive Simulations,0.115,2026-11-23,Science simulations for teaching,https://lb.download.kiwix.org/zim/phet/phet_en_all_2026-11.zim
+extended,Maps,maps_en_europe,,Europe,26.705,2026-08-20,Offline Europe road map,https://lb.download.kiwix.org/zim/maps/maps_en_europe_2026-08.zim
