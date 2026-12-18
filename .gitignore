@@ -1,0 +1,20 @@
+
+# Auto-push safety: keep secrets and big media out of GitHub
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.secrets
+*.mp4
+*.mov
+*.wav
+*.mkv
+*.avi
+.claude/settings.local.json
