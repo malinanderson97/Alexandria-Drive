@@ -1,23 +1,43 @@
-# Doomsday
+# Doomsday: a free offline survival kit
 
-An offline survival library (Kiwix) plus local AI agents, and a design for a solar and hand-crank powered handheld computer to run them.
+**Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
-## Download the kit (free)
+Doomsday puts a library of survival, medical, repair and general knowledge on your own drive, together with AI assistants you can ask questions. Everything runs on your own computer with no internet connection once it's installed, so it still works if the internet, the power grid or the phone network goes down.
 
-Pick a kit, unzip it onto your drive, and run the installer inside. The zips are tiny: the installer downloads the library from Kiwix and the AI models from Hugging Face, checks every file's SHA-256, and can be stopped and restarted at any time.
+**What's in it**
 
-| Kit | What you get | Download size | Drive |
-|---|---|---|---|
-| [Pocket](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-pocket-kit.zip) | Core survival library with a small Wikipedia, Gemma 4 E2B and E4B heretic | ~58 GB | 64 GB |
-| [Handheld](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-handheld-kit.zip) | Core library with all of Wikipedia (text), Gemma 4 E4B, E2B and E4B heretic | ~102 GB | 128 GB+ |
-| [Base station](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-base-kit.zip) | Core + extended library, Wikipedia with pictures, all 9 AI models up to Gemma 4 26B | ~343 GB | 512 GB |
-| [Everything](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-everything-kit.zip) | Adds all of Project Gutenberg, Khan Academy and the world map | ~821 GB | 1 TB |
+- **An offline library** (read with the free Kiwix app): Wikipedia, medical encyclopedias and first-aid guides, NHS and government emergency advice, water, food and farming guides, repair manuals (iFixit and more), knots, renewable energy, maps, and thousands of answered how-to questions.
+- **Offline AI assistants** that run on an ordinary computer: open models from Google (Gemma 4) and Alibaba (Qwen 3.5), a medical second-opinion model (MedGemma), and "heretic" versions with their refusals removed for emergencies where a normal model might refuse to help.
+- **The Kiwix reader app** for Windows, Mac, Linux and Android, kept on the drive, so you can read the library on any computer or copy it to a phone.
 
-- **Windows:** double-click `Install-Doomsday.cmd`. **macOS:** `Install-Doomsday.command`. **Linux:** `./install.sh`.
-- Every kit includes the Kiwix reader app for Windows, Mac, Linux and Android, so people can browse the library themselves on any computer or phone.
-- Each kit can install the library only, the AI only, or both. The "heretic" models are abliterated (no-refusals) versions: use the normal models by default.
-- Once installed, everything runs offline: `start-ai-chat` opens a chat with a model, `start-kiwix-reader` opens the Kiwix app, `start-library` opens the whole library in your browser.
-- How the kits are built and published, and the licence check: [docs/download-kits.md](docs/download-kits.md).
+## Download (free)
+
+Pick the kit that fits your drive. Each download is a small zip with an installer inside. Unzip it onto the drive you want to use, then run the installer: it downloads everything straight from the original publishers (Kiwix and Hugging Face), checks every file, and can be stopped and restarted at any time.
+
+| Kit | Best for | What you get | Size | Drive |
+|---|---|---|---|---|
+| [**Pocket**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-pocket-kit.zip) | A USB stick for a grab bag or glovebox | The essential survival and medical library with a compact Wikipedia, plus two small AI models that run on almost any laptop | ~58 GB | 64 GB |
+| [**Handheld**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-handheld-kit.zip) | A laptop, or a small low-power computer such as a Raspberry Pi | The same essential library with all of Wikipedia (text only), plus the recommended AI model and its smaller backup | ~102 GB | 128 GB or more |
+| [**Base station**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-base-kit.zip) | A home computer with a big external drive | Much bigger library: Wikipedia with pictures, military field manuals and medical textbooks, science and engineering textbooks, classic books on farming and medicine, prepping videos and a Europe map, plus all 9 AI models (the largest needs 24 GB of RAM) | ~343 GB | 512 GB |
+| [**Everything**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-everything-kit.zip) | Keeping a complete copy, or sharing with a community | All of the above, plus every English book in Project Gutenberg (tens of thousands), Khan Academy's video lessons and a map of the whole world | ~821 GB | 1 TB |
+
+**How to install**
+
+1. Download a kit and unzip it onto your USB drive or hard drive.
+2. Run the installer: **Windows** double-click `Install-Doomsday.cmd` (if Windows warns you, click "More info" then "Run anyway"). **Mac** double-click `Install-Doomsday.command`. **Linux** run `./install.sh`.
+3. Leave it to download. Big kits can take hours or days; you can close it and run it again to carry on.
+
+**How to use it (no internet needed)**
+
+- `start-kiwix-reader` opens the Kiwix app to read the library.
+- `start-library` opens the whole library in your web browser.
+- `start-ai-chat` lets you pick an AI model and chat with it in your web browser.
+
+**Please note:** AI models make mistakes. For medical or dangerous tasks, check what the AI says against the library and get professional help whenever you can. The "heretic" models answer things normal models refuse; they know nothing extra and can be confidently wrong, so use the normal models first. Free to use and share, with no warranty. Licences: [LICENSES.txt](kit/root/LICENSES.txt).
+
+## About the project
+
+Doomsday also includes research for a future solar and hand-crank powered handheld computer to carry the kit. How the kits are built and published: [docs/download-kits.md](docs/download-kits.md).
 
 ## Docs
 
