@@ -1,0 +1,235 @@
+# Doomsday kit installer for Windows.
+# Downloads the Kiwix library, the AI models and the programs to run them into the folder this kit
+# was unzipped to. Everything comes straight from the original publishers (Kiwix, Hugging Face,
+# GitHub) and every file is checked against its published SHA-256 checksum.
+# Safe to close and run again: it skips finished files and resumes partial ones.
+param(
+    [string]$Kit = "",          # pocket | handheld | base | everything (default: from kit.conf)
+    [string]$Parts = "",        # both | library | ai
+    [string]$NoRefusals = "",   # yes | no : include the abliterated (no-refusals) models
+    [switch]$Yes,               # don't ask for confirmation
+    [switch]$PlanOnly           # show what would be downloaded, then stop
+)
+
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+$Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$Manifest = Join-Path $Root "kit\manifest"
+$Zim = Join-Path $Root "kiwix\zim"
+$Models = Join-Path $Root "models"
+$Apps = Join-Path $Root "apps"
+$Logs = Join-Path $Root "logs"
+
+$Aria2Url = "https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip"
+$KiwixToolsUrls = @(
+    "https://download.kiwix.org/release/kiwix-tools/kiwix-tools_win-x86_64.zip",
+    "https://download.kiwix.org/release/kiwix-tools/kiwix-tools_win-i686.zip"
+)
+$Catalog = "https://opds.library.kiwix.org/catalog/v2/entries?count=10000"
+$KitNames = @{ pocket = "Pocket"; handheld = "Handheld"; base = "Base station"; everything = "Everything" }
+
+function Say($text, $color = "Gray") { Write-Host $text -ForegroundColor $color }
+function GB($bytes) { "{0:N1} GB" -f ($bytes / 1e9) }
+function Ask($question, $default) {
+    if ($Yes) { return $default }
+    $a = Read-Host $question
+    if ([string]::IsNullOrWhiteSpace($a)) { return $default }
+    return $a.Trim()
+}
+function Read-Tsv($path) {
+    $lines = Get-Content -LiteralPath $path -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith("#") }
+    $head = $lines[0].Split("`t")
+    foreach ($l in ($lines | Select-Object -Skip 1)) {
+        $f = $l.Split("`t"); $o = [ordered]@{}
+        for ($i = 0; $i -lt $head.Count; $i++) { $o[$head[$i]] = $f[$i] }
+        [pscustomobject]$o
+    }
+}
+function Get-Zip($url, $dest) {
+    $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".zip")
+    Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    Expand-Archive -LiteralPath $tmp -DestinationPath $dest -Force
+    Remove-Item -LiteralPath $tmp -Force
+}
+function Is-Done($path, $size) {
+    (Test-Path -LiteralPath $path) -and -not (Test-Path -LiteralPath "$path.aria2") -and
+        ((Get-Item -LiteralPath $path).Length -eq [int64]$size)
+}
+
+# ---------- choose what to install ----------
+if (-not $Kit) {
+    $conf = Join-Path $Root "kit\kit.conf"
+    if (Test-Path $conf) { $Kit = ((Get-Content $conf | Where-Object { $_ -match "^KIT=" }) -replace "^KIT=", "").Trim() }
+}
+if (-not $KitNames.ContainsKey($Kit)) { $Kit = "handheld" }
+
+Clear-Host
+Say ""
+Say "  DOOMSDAY OFFLINE SURVIVAL KIT  -  $($KitNames[$Kit]) kit" Yellow
+Say "  Installs into: $Root"
+Say ""
+
+if (-not $Parts) {
+    Say "  What do you want to install?"
+    Say "    1  Library and AI (recommended)"
+    Say "    2  Library only (Kiwix archives)"
+    Say "    3  AI only (models and chat program)"
+    $p = Ask "  Number [1]" "1"
+    $Parts = @{ "1" = "both"; "2" = "library"; "3" = "ai" }[$p]
+    if (-not $Parts) { $Parts = "both" }
+}
+$wantLib = $Parts -in @("both", "library")
+$wantAi = $Parts -in @("both", "ai")
+
+$libList = @(Read-Tsv (Join-Path $Manifest "library.tsv") | Where-Object { $_.kits.Split(",") -contains $Kit })
+$modelList = @(Read-Tsv (Join-Path $Manifest "models.tsv") | Where-Object { $_.kits.Split(",") -contains $Kit })
+
+if ($wantAi -and ($modelList | Where-Object { $_.abliterated -eq "yes" }) -and -not $NoRefusals) {
+    Say ""
+    Say "  Optional: NO-REFUSALS (abliterated) models" Yellow
+    Say "  These have had their safety refusals removed, so they answer things a normal model declines"
+    Say "  (hotwiring, lock picking, medicines without a prescription). They know nothing extra and can"
+    Say "  be confidently wrong. Only for adults; check answers against the library."
+    $NoRefusals = if ((Ask "  Include them? y/N" "n") -match "^[yY]") { "yes" } else { "no" }
+}
+if ($NoRefusals -ne "yes") { $modelList = @($modelList | Where-Object { $_.abliterated -ne "yes" }) }
+if (-not $wantLib) { $libList = @() }
+if (-not $wantAi) { $modelList = @() }
+
+# ---------- plan ----------
+$libBytes = ($libList | Measure-Object -Property size_bytes -Sum).Sum
+$modelBytes = ($modelList | Measure-Object -Property size_bytes -Sum).Sum
+$todo = 0
+foreach ($m in $modelList) { if (-not (Is-Done (Join-Path $Models "$($m.folder)\$($m.file)") $m.size_bytes)) { $todo += [int64]$m.size_bytes } }
+foreach ($z in $libList) {
+    $have = Get-ChildItem -LiteralPath $Zim -Filter "$($z.name)_$(if ($z.flavour) { "$($z.flavour)_" })*.zim" -ErrorAction SilentlyContinue |
+        Where-Object { -not (Test-Path ($_.FullName + ".aria2")) }
+    if (-not $have) { $todo += [int64]$z.size_bytes }
+}
+$drive = (Get-Item -LiteralPath $Root).PSDrive
+$free = (Get-PSDrive $drive.Name).Free
+
+Say ""
+Say "  Plan" Yellow
+if ($wantLib) { Say ("    Library: {0,3} archives  {1}" -f $libList.Count, (GB $libBytes)) }
+if ($wantAi) {
+    $n = @($modelList | Where-Object { $_.role -eq "model" }).Count
+    Say ("    AI:      {0,3} models    {1}" -f $n, (GB $modelBytes))
+    foreach ($m in ($modelList | Where-Object { $_.role -eq "model" })) { Say "               - $($m.label)" DarkGray }
+}
+Say "    Still to download: $(GB $todo)    Free space on $($drive.Name): $(GB $free)"
+if ($todo -gt $free) {
+    Say ""
+    Say "  Not enough free space. Use a bigger drive, or pick a smaller kit / fewer parts." Red
+    if (-not $PlanOnly) { Read-Host "  Press Enter to close"; exit 1 }
+}
+if ($PlanOnly) { exit 0 }
+Say ""
+if ((Ask "  Start downloading? Y/n" "y") -notmatch "^[yY]") { exit 0 }
+
+New-Item -ItemType Directory -Force -Path $Zim, $Models, $Apps, $Logs | Out-Null
+
+# ---------- programs ----------
+$aria2 = Join-Path $Apps "aria2\aria2c.exe"
+if (-not (Test-Path $aria2)) {
+    Say "  Getting the aria2 downloader..."
+    Get-Zip $Aria2Url (Join-Path $Apps "aria2-tmp")
+    New-Item -ItemType Directory -Force -Path (Join-Path $Apps "aria2") | Out-Null
+    Get-ChildItem -Recurse (Join-Path $Apps "aria2-tmp") -File | Move-Item -Destination (Join-Path $Apps "aria2") -Force
+    Remove-Item -Recurse -Force (Join-Path $Apps "aria2-tmp")
+}
+
+if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Path $Apps "llama.cpp") -ErrorAction SilentlyContinue)) {
+    Say "  Getting llama.cpp (runs the AI models)..."
+    $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
+    try {
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" -Headers @{ "User-Agent" = "doomsday-kit" }
+        $asset = $rel.assets | Where-Object { $_.name -match "bin-win-cpu-$arch\.zip$" } | Select-Object -First 1
+        if (-not $asset) { throw "no Windows CPU build in release $($rel.tag_name)" }
+        Get-Zip $asset.browser_download_url (Join-Path $Apps "llama.cpp")
+        Set-Content -Path (Join-Path $Apps "llama.cpp\VERSION.txt") -Value "$($rel.tag_name) $($asset.name)"
+    } catch {
+        Say "  Could not get llama.cpp: $_" Red
+        Say "  Download the Windows CPU zip from https://github.com/ggml-org/llama.cpp/releases and unzip it into apps\llama.cpp" Red
+    }
+}
+
+if ($wantLib -and -not (Get-ChildItem -Recurse -Filter kiwix-serve.exe (Join-Path $Apps "kiwix-tools") -ErrorAction SilentlyContinue)) {
+    Say "  Getting kiwix-serve (opens the library in your browser)..."
+    $ok = $false
+    foreach ($u in $KiwixToolsUrls) {
+        try { Get-Zip $u (Join-Path $Apps "kiwix-tools"); $ok = $true; break } catch { }
+    }
+    if (-not $ok) {
+        Say "  Could not get kiwix-serve. You can read the library with Kiwix desktop instead:" Red
+        Say "  https://kiwix.org/en/applications/  (then open the files in kiwix\zim)" Red
+    }
+}
+
+# ---------- library ----------
+if ($wantLib) {
+    Say ""
+    Say "  Looking up the newest version of each archive in the Kiwix catalog..."
+    $latest = @{}
+    try {
+        $xml = (Invoke-WebRequest -Uri $Catalog -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }).Content
+        foreach ($e in [regex]::Matches($xml, "<entry>(.*?)</entry>", "Singleline")) {
+            $t = $e.Groups[1].Value
+            $n = [regex]::Match($t, "<name>(.*?)</name>").Groups[1].Value
+            $f = [regex]::Match($t, "<flavour>(.*?)</flavour>").Groups[1].Value
+            $u = [regex]::Match($t, 'href="([^"]+\.zim\.meta4)"').Groups[1].Value
+            if ($u) { $latest["$n|$f"] = $u }
+        }
+    } catch { Say "  Catalog not reachable, using the links saved in the kit." DarkYellow }
+
+    $list = @()
+    foreach ($z in $libList) {
+        $u = $latest["$($z.name)|$($z.flavour)"]
+        if (-not $u) { $u = $z.fallback_url }
+        $list += $u
+    }
+    $listFile = Join-Path $Logs "library-download-list.txt"
+    Set-Content -Path $listFile -Value $list -Encoding ASCII
+    Say "  Downloading the library ($($libList.Count) archives). This can take hours or days; you can close"
+    Say "  this window at any time and run the installer again to carry on."
+    & $aria2 --input-file="$listFile" --dir="$Zim" --follow-metalink=mem --continue=true `
+        --auto-file-renaming=false --allow-overwrite=false --max-concurrent-downloads=3 --split=4 `
+        --max-connection-per-server=2 --file-allocation=trunc --max-tries=0 --retry-wait=30 `
+        --summary-interval=60 --console-log-level=warn --log="$Logs\library-download.log" --log-level=notice
+    if ($LASTEXITCODE -ne 0) { Say "  Some library downloads did not finish (aria2 exit $LASTEXITCODE). Run the installer again to retry." Red }
+}
+
+# ---------- models ----------
+if ($wantAi) {
+    $lines = @()
+    foreach ($m in $modelList) {
+        $dir = Join-Path $Models $m.folder
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        if (Is-Done (Join-Path $dir $m.file) $m.size_bytes) { continue }
+        $lines += "https://huggingface.co/$($m.repo)/resolve/main/$($m.file)"
+        $lines += "  dir=$dir"
+        $lines += "  out=$($m.file)"
+        $lines += "  checksum=sha-256=$($m.sha256)"
+    }
+    if ($lines.Count) {
+        $listFile = Join-Path $Logs "models-download-list.txt"
+        Set-Content -Path $listFile -Value $lines -Encoding ASCII
+        Say ""
+        Say "  Downloading the AI models..."
+        & $aria2 --input-file="$listFile" --continue=true --auto-file-renaming=false --allow-overwrite=false `
+            --max-concurrent-downloads=2 --split=4 --max-connection-per-server=4 --file-allocation=trunc `
+            --max-tries=0 --retry-wait=30 --summary-interval=60 --console-log-level=warn `
+            --log="$Logs\models-download.log" --log-level=notice
+        if ($LASTEXITCODE -ne 0) { Say "  Some model downloads did not finish (aria2 exit $LASTEXITCODE). Run the installer again to retry." Red }
+    }
+}
+
+Say ""
+Say "  Done." Green
+if ($wantAi) { Say "  Chat with the AI:      double-click start-ai-chat.cmd" Green }
+if ($wantLib) { Say "  Browse the library:    double-click start-library.cmd" Green }
+Say "  Everything works offline from now on."
+if (-not $Yes) { Read-Host "  Press Enter to close" | Out-Null }

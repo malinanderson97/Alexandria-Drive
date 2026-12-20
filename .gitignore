@@ -18,3 +18,6 @@ service-account*.json
 *.mkv
 *.avi
 .claude/settings.local.json
+
+# Built kit zips
+dist/
