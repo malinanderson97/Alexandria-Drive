@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doomsday: a free offline survival kit</title>
+<meta name="description" content="A free offline library of survival, medical and repair knowledge, plus AI assistants that run on your own computer with no internet.">
+<style>
+  :root { --bg:#f6f4ef; --ink:#1d1d1b; --muted:#5b5a55; --card:#fff; --line:#dcd8cf; --accent:#b4441c; --accent-ink:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151513; --ink:#ecebe6; --muted:#a6a49c; --card:#1f1f1c; --line:#34332f; --accent:#e0683a; --accent-ink:#151513; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:48px 20px 64px; }
+  h1 { font-size:clamp(30px,5vw,46px); line-height:1.1; margin:0 0 14px; letter-spacing:-0.02em; }
+  h2 { font-size:24px; margin:48px 0 14px; }
+  h3 { font-size:20px; margin:0 0 2px; }
+  p { margin:0 0 12px; }
+  .lead { font-size:20px; color:var(--muted); max-width:720px; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:24px; }
+  .feature, .kit { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .feature b { display:block; margin-bottom:4px; }
+  .kits { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+  .kit { display:flex; flex-direction:column; }
+  .size { font-size:28px; font-weight:700; margin:10px 0 0; }
+  .drive { color:var(--muted); font-size:15px; margin-bottom:12px; }
+  .for { color:var(--accent); font-weight:600; font-size:15px; }
+  .kit ul { padding-left:18px; margin:0 0 16px; flex:1; }
+  .kit li { margin-bottom:4px; }
+  .btn { display:block; text-align:center; background:var(--accent); color:var(--accent-ink); text-decoration:none; font-weight:600; padding:12px; border-radius:8px; }
+  .btn:hover, .btn:focus-visible { filter:brightness(1.1); }
+  .btn:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  ol { padding-left:22px; } ol li { margin-bottom:8px; }
+  code { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:15px; }
+  .note { border-left:4px solid var(--accent); padding:12px 16px; background:var(--card); border-radius:0 8px 8px 0; }
+  footer { margin-top:48px; color:var(--muted); font-size:15px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Doomsday: a free offline survival kit</h1>
+  <p class="lead">A library of survival, medical, repair and general knowledge, plus AI assistants you can ask questions, on your own drive. Once it's installed it needs no internet, so it still works if the internet, the power grid or the phone network goes down.</p>
+
+  <div class="features">
+    <div class="feature"><b>An offline library</b>Wikipedia, medical encyclopedias and first-aid guides, NHS and government emergency advice, water, food and farming guides, repair manuals, knots, renewable energy, maps and thousands of answered how-to questions.</div>
+    <div class="feature"><b>Offline AI assistants</b>Open models from Google (Gemma 4) and Alibaba (Qwen 3.5) that run on an ordinary computer, a medical second-opinion model, and "heretic" versions with their refusals removed.</div>
+    <div class="feature"><b>Readable anywhere</b>The free Kiwix reader app for Windows, Mac, Linux and Android is kept on the drive, so you can read the library on any computer or copy it to a phone.</div>
+  </div>
+
+  <h2>Choose a kit</h2>
+  <p>Pick the kit that fits your drive. Each download is a small zip with an installer inside, which fetches the content from the original publishers (Kiwix and Hugging Face) and checks every file.</p>
+  <div class="kits">
+    <div class="kit">
+      <h3>Pocket</h3>
+      <div class="for">A USB stick for a grab bag or glovebox</div>
+      <div class="size">~58 GB</div>
+      <div class="drive">Needs a 64 GB drive</div>
+      <ul>
+        <li>The essential survival and medical library</li>
+        <li>A compact Wikipedia (main articles)</li>
+        <li>Two small AI models that run on almost any laptop</li>
+      </ul>
+      <a class="btn" href="https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-pocket-kit.zip">Download Pocket</a>
+    </div>
+    <div class="kit">
+      <h3>Handheld</h3>
+      <div class="for">A laptop or a small low-power computer such as a Raspberry Pi</div>
+      <div class="size">~102 GB</div>
+      <div class="drive">Needs a 128 GB drive or bigger</div>
+      <ul>
+        <li>The essential survival and medical library</li>
+        <li>All of Wikipedia, text only</li>
+        <li>The recommended AI model, a smaller backup and a no-refusals version</li>
+      </ul>
+      <a class="btn" href="https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-handheld-kit.zip">Download Handheld</a>
+    </div>
+    <div class="kit">
+      <h3>Base station</h3>
+      <div class="for">A home computer with a big external drive</div>
+      <div class="size">~343 GB</div>
+      <div class="drive">Needs a 512 GB drive</div>
+      <ul>
+        <li>Wikipedia with pictures</li>
+        <li>Military field manuals and medical textbooks</li>
+        <li>Science and engineering textbooks, classic books on farming and medicine</li>
+        <li>Prepping videos and a map of Europe</li>
+        <li>All 9 AI models (the largest needs 24 GB of RAM)</li>
+      </ul>
+      <a class="btn" href="https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-base-kit.zip">Download Base station</a>
+    </div>
+    <div class="kit">
+      <h3>Everything</h3>
+      <div class="for">A complete copy to keep, or to share with a community</div>
+      <div class="size">~821 GB</div>
+      <div class="drive">Needs a 1 TB drive</div>
+      <ul>
+        <li>Everything in Base station</li>
+        <li>Every English book in Project Gutenberg</li>
+        <li>Khan Academy video lessons</li>
+        <li>A map of the whole world</li>
+      </ul>
+      <a class="btn" href="https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-everything-kit.zip">Download Everything</a>
+    </div>
+  </div>
+
+  <h2>How to install</h2>
+  <ol>
+    <li>Download a kit and unzip it onto your USB drive or hard drive.</li>
+    <li>Run the installer. <b>Windows:</b> double-click <code>Install-Doomsday.cmd</code> (if Windows warns you, click "More info" then "Run anyway"). <b>Mac:</b> double-click <code>Install-Doomsday.command</code>. <b>Linux:</b> run <code>./install.sh</code>.</li>
+    <li>Leave it to download. The bigger kits can take hours or days. You can close it at any time and run it again to carry on.</li>
+  </ol>
+
+  <h2>How to use it, with no internet</h2>
+  <ul>
+    <li><code>start-kiwix-reader</code> opens the Kiwix app to read the library.</li>
+    <li><code>start-library</code> opens the whole library in your web browser.</li>
+    <li><code>start-ai-chat</code> lets you pick an AI model and chat with it in your web browser.</li>
+  </ul>
+
+  <h2>Please read</h2>
+  <p class="note">AI models make mistakes. For medical or dangerous tasks, check what the AI says against the library, and get professional help whenever you can. The "heretic" models answer questions that normal models refuse; they know nothing extra and can be confidently wrong, so use the normal models first.</p>
+
+  <footer>
+    <p>Free to use and share, with no warranty. The library and models belong to their publishers and keep their own licences: see <a href="https://github.com/malinanderson97/Doomsday/blob/main/kit/root/LICENSES.txt">LICENSES.txt</a>.</p>
+    <p><a href="https://github.com/malinanderson97/Doomsday">Project on GitHub</a> · <a href="https://github.com/malinanderson97/Doomsday/releases">All releases</a></p>
+  </footer>
+</main>
+</body>
+</html>

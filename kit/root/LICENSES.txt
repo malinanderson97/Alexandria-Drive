@@ -9,6 +9,7 @@ PROGRAMS (downloaded by the installer)
  llama.cpp        MIT                    https://github.com/ggml-org/llama.cpp
  aria2 (Windows)  GPL-2.0                https://github.com/aria2/aria2
  kiwix-tools      GPL-3.0                https://github.com/kiwix/kiwix-tools
+ Kiwix reader apps (Desktop, macOS, Android)  GPL-3.0   https://kiwix.org
 
 AI MODELS (downloaded from Hugging Face)
 ----------------------------------------

@@ -6,7 +6,7 @@
 # Safe to stop (Ctrl+C) and run again: it skips finished files and resumes partial ones.
 #
 # Options: --kit pocket|handheld|base|everything  --parts both|library|ai
-#          --no-refusals yes|no  --yes (don't ask)  --plan (only show the plan)
+#          --no-refusals no (leave out the abliterated models)  --yes (don't ask)  --plan (only show the plan)
 set -u
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -65,23 +65,13 @@ WANT_LIB=0; WANT_AI=0
 [ "$PARTS" != ai ] && WANT_LIB=1
 [ "$PARTS" != library ] && WANT_AI=1
 
-if [ "$WANT_AI" = 1 ] && [ -z "$NOREF" ] && rows "$MANIFEST/models.tsv" | awk -F'\t' -v k="$KIT" '$5=="yes" && (","$4",") ~ (","k",")' | grep -q .; then
-  say ""
-  say "  Optional: NO-REFUSALS (abliterated) models"
-  say "  These have had their safety refusals removed, so they answer things a normal model declines"
-  say "  (hotwiring, lock picking, medicines without a prescription). They know nothing extra and can"
-  say "  be confidently wrong. Only for adults; check answers against the library."
-  ask "  Include them? y/N" n
-  case "$REPLY" in [yY]*) NOREF=yes ;; *) NOREF=no ;; esac
-fi
-
 # Selected rows
 LIB_ROWS=""; MODEL_ROWS=""
 if [ "$WANT_LIB" = 1 ]; then
   LIB_ROWS="$(rows "$MANIFEST/library.tsv" | awk -F'\t' -v k="$KIT" '(","$6",") ~ (","k",")')"
 fi
 if [ "$WANT_AI" = 1 ]; then
-  MODEL_ROWS="$(rows "$MANIFEST/models.tsv" | awk -F'\t' -v k="$KIT" -v r="$NOREF" '(","$4",") ~ (","k",") && ($5=="no" || r=="yes")')"
+  MODEL_ROWS="$(rows "$MANIFEST/models.tsv" | awk -F'\t' -v k="$KIT" -v r="$NOREF" '(","$4",") ~ (","k",") && ($5=="no" || r!="no")')"
 fi
 
 lib_bytes=0; model_bytes=0; todo=0
@@ -99,11 +89,16 @@ if [ -n "$MODEL_ROWS" ]; then
     [ -f "$MODELS/$folder/$file" ] || todo=$((todo + size))
   done <<< "$MODEL_ROWS"
 fi
+READER_BYTES=430000000
+if [ "$WANT_LIB" = 1 ] && [ ! -d "$APPS/kiwix-reader/android" ]; then todo=$((todo + READER_BYTES)); fi
 mkdir -p "$ROOT" && free=$(( $(df -Pk "$ROOT" | awk 'NR==2 {print $4}') * 1024 ))
 
 say ""
 say "  Plan"
-[ "$WANT_LIB" = 1 ] && say "    Library: $(printf '%s\n' "$LIB_ROWS" | grep -c .) archives  $(gb $lib_bytes)"
+if [ "$WANT_LIB" = 1 ]; then
+  say "    Library: $(printf '%s\n' "$LIB_ROWS" | grep -c .) archives  $(gb $lib_bytes)"
+  say "    Kiwix reader apps for Windows, Mac, Linux and Android  $(gb $READER_BYTES)"
+fi
 if [ "$WANT_AI" = 1 ]; then
   say "    AI:      $(printf '%s\n' "$MODEL_ROWS" | awk -F'\t' '$8=="model"' | grep -c .) models    $(gb $model_bytes)"
   printf '%s\n' "$MODEL_ROWS" | awk -F'\t' '$8=="model" { print "               - " $3 }'
@@ -200,6 +195,23 @@ if [ "$WANT_LIB" = 1 ] && ! find "$APPS/kiwix-tools" -name kiwix-serve -type f 2
   fi
 fi
 
+# Kiwix reader apps for every platform, kept on the drive so it can be read on any computer or phone.
+if [ "$WANT_LIB" = 1 ]; then
+  KR="https://download.kiwix.org/release"
+  for r in "windows|$KR/kiwix-desktop/kiwix-desktop_windows_x64.zip" "linux|$KR/kiwix-desktop/kiwix-desktop_x86_64.appimage" \
+           "macos|$KR/kiwix-macos/kiwix-macos.dmg" "android|$KR/kiwix-android/kiwix.apk"; do
+    d="$APPS/kiwix-reader/${r%%|*}"; u="${r#*|}"
+    [ -n "$(ls -A "$d" 2>/dev/null)" ] && continue
+    say "  Getting the Kiwix reader app for ${r%%|*}..."
+    mkdir -p "$d"
+    if fetch -o "$d/$(basename "$u")" "$u"; then
+      case "$u" in *.zip) unzip -q -o "$d/$(basename "$u")" -d "$d" && rm -f "$d/$(basename "$u")" ;; *.appimage) chmod +x "$d/$(basename "$u")" ;; esac
+    else
+      say "  Could not get the Kiwix reader for ${r%%|*} (get it from https://kiwix.org/en/applications/)"; rm -rf "$d"
+    fi
+  done
+fi
+
 # ---------- library ----------
 fails=0
 if [ -n "$LIB_ROWS" ]; then
@@ -230,5 +242,8 @@ chmod +x "$ROOT"/*.sh "$ROOT"/kit/unix/*.sh 2>/dev/null
 say ""
 if [ "$fails" -gt 0 ]; then say "  $fails downloads did not finish. Run the installer again to carry on."; else say "  Done."; fi
 [ "$WANT_AI" = 1 ] && say "  Chat with the AI:      ./start-ai-chat.sh"
-[ "$WANT_LIB" = 1 ] && say "  Browse the library:    ./start-library.sh"
+if [ "$WANT_LIB" = 1 ]; then
+  say "  Read the library:      ./start-kiwix-reader.sh (Kiwix app) or ./start-library.sh (in your browser)"
+  say "  The Kiwix app for Windows, Mac, Linux and Android phones is in apps/kiwix-reader"
+fi
 say "  Everything works offline from now on."

@@ -6,7 +6,7 @@
 param(
     [string]$Kit = "",          # pocket | handheld | base | everything (default: from kit.conf)
     [string]$Parts = "",        # both | library | ai
-    [string]$NoRefusals = "",   # yes | no : include the abliterated (no-refusals) models
+    [string]$NoRefusals = "",   # pass "no" to leave out the abliterated (no-refusals) models
     [switch]$Yes,               # don't ask for confirmation
     [switch]$PlanOnly           # show what would be downloaded, then stop
 )
@@ -23,10 +23,15 @@ $Apps = Join-Path $Root "apps"
 $Logs = Join-Path $Root "logs"
 
 $Aria2Url = "https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip"
-$KiwixToolsUrls = @(
-    "https://download.kiwix.org/release/kiwix-tools/kiwix-tools_win-x86_64.zip",
-    "https://download.kiwix.org/release/kiwix-tools/kiwix-tools_win-i686.zip"
+$KiwixRelease = "https://download.kiwix.org/release"
+# Kiwix reader apps for every platform, kept on the drive so it can be read on any computer or phone.
+$Readers = @(
+    @{ Dir = "windows"; Url = "$KiwixRelease/kiwix-desktop/kiwix-desktop_windows_x64.zip"; Unzip = $true },
+    @{ Dir = "linux"; Url = "$KiwixRelease/kiwix-desktop/kiwix-desktop_x86_64.appimage"; Unzip = $false },
+    @{ Dir = "macos"; Url = "$KiwixRelease/kiwix-macos/kiwix-macos.dmg"; Unzip = $false },
+    @{ Dir = "android"; Url = "$KiwixRelease/kiwix-android/kiwix.apk"; Unzip = $false }
 )
+$ReaderBytes = 430e6
 $Catalog = "https://opds.library.kiwix.org/catalog/v2/entries?count=10000"
 $KitNames = @{ pocket = "Pocket"; handheld = "Handheld"; base = "Base station"; everything = "Everything" }
 
@@ -87,15 +92,7 @@ $wantAi = $Parts -in @("both", "ai")
 $libList = @(Read-Tsv (Join-Path $Manifest "library.tsv") | Where-Object { $_.kits.Split(",") -contains $Kit })
 $modelList = @(Read-Tsv (Join-Path $Manifest "models.tsv") | Where-Object { $_.kits.Split(",") -contains $Kit })
 
-if ($wantAi -and ($modelList | Where-Object { $_.abliterated -eq "yes" }) -and -not $NoRefusals) {
-    Say ""
-    Say "  Optional: NO-REFUSALS (abliterated) models" Yellow
-    Say "  These have had their safety refusals removed, so they answer things a normal model declines"
-    Say "  (hotwiring, lock picking, medicines without a prescription). They know nothing extra and can"
-    Say "  be confidently wrong. Only for adults; check answers against the library."
-    $NoRefusals = if ((Ask "  Include them? y/N" "n") -match "^[yY]") { "yes" } else { "no" }
-}
-if ($NoRefusals -ne "yes") { $modelList = @($modelList | Where-Object { $_.abliterated -ne "yes" }) }
+if ($NoRefusals -eq "no") { $modelList = @($modelList | Where-Object { $_.abliterated -ne "yes" }) }
 if (-not $wantLib) { $libList = @() }
 if (-not $wantAi) { $modelList = @() }
 
@@ -109,12 +106,16 @@ foreach ($z in $libList) {
         Where-Object { -not (Test-Path ($_.FullName + ".aria2")) }
     if (-not $have) { $todo += [int64]$z.size_bytes }
 }
+if ($wantLib -and -not (Test-Path (Join-Path $Apps "kiwix-reader\android"))) { $todo += $ReaderBytes }
 $drive = (Get-Item -LiteralPath $Root).PSDrive
 $free = (Get-PSDrive $drive.Name).Free
 
 Say ""
 Say "  Plan" Yellow
-if ($wantLib) { Say ("    Library: {0,3} archives  {1}" -f $libList.Count, (GB $libBytes)) }
+if ($wantLib) {
+    Say ("    Library: {0,3} archives  {1}" -f $libList.Count, (GB $libBytes))
+    Say ("    Kiwix reader apps for Windows, Mac, Linux and Android  {0}" -f (GB $ReaderBytes))
+}
 if ($wantAi) {
     $n = @($modelList | Where-Object { $_.role -eq "model" }).Count
     Say ("    AI:      {0,3} models    {1}" -f $n, (GB $modelBytes))
@@ -160,12 +161,39 @@ if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Pat
 if ($wantLib -and -not (Get-ChildItem -Recurse -Filter kiwix-serve.exe (Join-Path $Apps "kiwix-tools") -ErrorAction SilentlyContinue)) {
     Say "  Getting kiwix-serve (opens the library in your browser)..."
     $ok = $false
-    foreach ($u in $KiwixToolsUrls) {
+    $urls = @()
+    try {
+        # Newest 64-bit Windows build from the release folder (there is no "latest" link for it)
+        $listing = (Invoke-WebRequest -Uri "$KiwixRelease/kiwix-tools/" -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }).Content
+        $newest = [regex]::Matches($listing, 'kiwix-tools_win-x86_64-([0-9.]+)\.zip"') |
+            Sort-Object { [version]$_.Groups[1].Value } | Select-Object -Last 1
+        if ($newest) { $urls += "$KiwixRelease/kiwix-tools/kiwix-tools_win-x86_64-$($newest.Groups[1].Value).zip" }
+    } catch { }
+    $urls += "$KiwixRelease/kiwix-tools/kiwix-tools_win-i686.zip"
+    foreach ($u in $urls) {
         try { Get-Zip $u (Join-Path $Apps "kiwix-tools"); $ok = $true; break } catch { }
     }
     if (-not $ok) {
-        Say "  Could not get kiwix-serve. You can read the library with Kiwix desktop instead:" Red
-        Say "  https://kiwix.org/en/applications/  (then open the files in kiwix\zim)" Red
+        Say "  Could not get kiwix-serve. You can still read the library with the Kiwix reader app." Red
+    }
+}
+
+if ($wantLib) {
+    foreach ($r in $Readers) {
+        $dir = Join-Path $Apps "kiwix-reader\$($r.Dir)"
+        if (Get-ChildItem -LiteralPath $dir -ErrorAction SilentlyContinue) { continue }
+        Say "  Getting the Kiwix reader app for $($r.Dir)..."
+        try {
+            if ($r.Unzip) { Get-Zip $r.Url $dir }
+            else {
+                New-Item -ItemType Directory -Force -Path $dir | Out-Null
+                $name = ($r.Url -split "/")[-1]
+                Invoke-WebRequest -Uri $r.Url -OutFile (Join-Path $dir $name) -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+            }
+        } catch {
+            Say "  Could not get the Kiwix reader for $($r.Dir): $_  (get it from https://kiwix.org/en/applications/)" Red
+            Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+        }
     }
 }
 
@@ -230,6 +258,10 @@ if ($wantAi) {
 Say ""
 Say "  Done." Green
 if ($wantAi) { Say "  Chat with the AI:      double-click start-ai-chat.cmd" Green }
-if ($wantLib) { Say "  Browse the library:    double-click start-library.cmd" Green }
+if ($wantLib) {
+    Say "  Read the library:      double-click start-kiwix-reader.cmd (Kiwix app)" Green
+    Say "                         or start-library.cmd (opens it in your browser)" Green
+    Say "  The Kiwix app for Mac, Linux and Android phones is in apps\kiwix-reader" Green
+}
 Say "  Everything works offline from now on."
 if (-not $Yes) { Read-Host "  Press Enter to close" | Out-Null }
