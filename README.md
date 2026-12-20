@@ -1,16 +1,20 @@
-# Doomsday: a free, offline, searchable Mega-Library
+# Doomsday: a free, offline, searchable mega-library
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
-The whole of Wikipedia, medical guides, a full survival guide and more, compressed and saved forever, even at pocket size. (The larger kits also include Wikipedia's images.)
+Built for an internet blackout: all the knowledge you'd need to survive and rebuild, saved on your own drive.
 
-To make it easy to search, the kit comes with a suite of fully local AI agents, including abliterated models, so in an end-of-the-world situation the AI won't hold back potentially life-saving information from you.
+It holds the whole of Wikipedia, medical guides, a full survival guide and much more, compressed by Kiwix so it fits on anything from a USB stick to a laptop or a big hard drive.
 
-If the internet goes down, you'll still have all the information you could possibly need. [Download it for free.](#download-free)
+To help you find answers fast, it comes with a suite of AI assistants that run entirely on your own computer. Ask a question and they search the library for you. They include abliterated models, so in an end-of-the-world situation the AI won't hold back information that could save your life.
+
+Some people sell kits like this. I think that's wrong, so this one is [free to download](#download-free). Make a few copies.
+
+Malin
 
 **What's in it**
 
-- **Quick answers that search the library.** The AI looks your question up in the built-in search index of every book on the drive (about a second, even for hundreds of GB), reads the best few articles and answers from them, so you can click through and check.
+- **Quick answers that search the library.** The AI looks your question up in the built-in search index of every book on the drive (seconds, even for hundreds of GB), reads the best few articles and answers from them, so you can click through and check.
 - **An offline library** (read with the free Kiwix app): Wikipedia, medical encyclopedias and first-aid guides, NHS and government emergency advice, water, food and farming guides, repair manuals (iFixit and more), knots, renewable energy, maps, and thousands of answered how-to questions.
 - **Offline AI assistants** that run on an ordinary computer: open models from Google (Gemma 4) and Alibaba (Qwen 3.5), a medical second-opinion model (MedGemma), and "heretic" versions with their refusals removed for emergencies where a normal model might refuse to help.
 - **The Kiwix reader app** for Windows, Mac, Linux and Android, kept on the drive, so you can read the library on any computer or copy it to a phone.

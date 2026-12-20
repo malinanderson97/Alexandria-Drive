@@ -13,7 +13,7 @@ If nothing in the library matches, the AI says so and answers from its own knowl
 
 ## Where the time goes
 
-The search itself takes well under a second on an SSD and a little longer on a USB hard drive the first time. Most of the wait is the AI reading the excerpts (about 1,500 to 2,000 words of extra text) on the computer's CPU before it starts writing. Smaller models (Gemma 4 E2B, Qwen 3.5 4B) are noticeably quicker than the bigger ones. The chat shows how long each answer took.
+The search itself takes a few seconds on a USB stick or SSD. Spinning hard drives are much slower at jumping around inside big files, so the bridge searches 3 books at a time, the most useful books first (medical, Wikipedia, survival), skips any book that hasn't answered within 12 seconds, and warms up every book's search index while the AI model is loading. Tested on Malin's PC (CPU only, Gemma 4 E2B): 18 to 27 seconds per answer from a USB stick with 42 books. Most of the wait is the AI reading the excerpts (about 1,500 to 2,000 words of extra text) on the computer's CPU before it starts writing. Smaller models (Gemma 4 E2B, Qwen 3.5 4B) are noticeably quicker than the bigger ones. The chat shows how long each answer took.
 
 ## The parts
 
@@ -26,6 +26,7 @@ The search itself takes well under a second on an SSD and a little longer on a U
 ```
 doomsday-bridge --root <Doomsday folder> --model <model.gguf> [--mmproj <mmproj.gguf>]
                 [--zim-dir <folder>;<folder>] [--llama-server <path>] [--kiwix-serve <path>]
+                [--search-parallel 3] [--search-seconds 12]
 ```
 
-`--help` lists every option. Logs from llama-server and kiwix-serve go to the system temp folder (`doomsday-llama-server.log`, `doomsday-kiwix-serve.log`).
+`--help` lists every option. Archives that kiwix-serve can't open are skipped (`--skipInvalid`), so one damaged file doesn't stop the library. Logs from llama-server and kiwix-serve go to the system temp folder (`doomsday-llama-server.log`, `doomsday-kiwix-serve.log`).

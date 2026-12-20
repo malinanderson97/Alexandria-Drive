@@ -165,7 +165,8 @@ if [ "$WANT_AI" = 1 ] && ! find "$APPS/llama.cpp" -name llama-server -type f 2>/
     Linux-aarch64|Linux-arm64) pat='bin-ubuntu-arm64\.(zip|tar\.gz)"' ;;
     *) pat='bin-ubuntu-x64\.(zip|tar\.gz)"' ;;
   esac
-  url="$(fetch https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | grep -o '"browser_download_url": *"[^"]*' | sed 's/.*"//' | grep -E "${pat%\"}$" | head -1)"
+  # The newest release doesn't always have every build yet, so take the newest one that does.
+  url="$(fetch "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20" | grep -o '"browser_download_url": *"[^"]*' | sed 's/.*"//' | grep -E "${pat%\"}$" | head -1)"
   if [ -n "$url" ]; then
     tmp="$(mktemp -d)"; f="$tmp/$(basename "$url")"
     if fetch -o "$f" "$url" && unpack "$f" "$APPS/llama.cpp"; then echo "$(basename "$url")" > "$APPS/llama.cpp/VERSION.txt"; fi

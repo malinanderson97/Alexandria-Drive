@@ -28,6 +28,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -35,25 +36,30 @@ import (
 //go:embed ui
 var uiFiles embed.FS
 
+// kiwixDied is set if kiwix-serve exits, so we stop waiting for it.
+var kiwixDied atomic.Bool
+
 var version = "dev"
 
 type config struct {
-	root        string
-	model       string
-	mmproj      string
-	modelLabel  string
-	llamaServer string
-	kiwixServe  string
-	zimDirs     string
-	ctx         int
-	threads     int
-	port        int
-	llamaPort   int
-	kiwixPort   int
-	llamaURL    string
-	kiwixURL    string
-	noBrowser   bool
-	logDir      string
+	root           string
+	model          string
+	mmproj         string
+	modelLabel     string
+	llamaServer    string
+	kiwixServe     string
+	zimDirs        string
+	ctx            int
+	searchParallel int
+	searchBudget   int
+	threads        int
+	port           int
+	llamaPort      int
+	kiwixPort      int
+	llamaURL       string
+	kiwixURL       string
+	noBrowser      bool
+	logDir         string
 }
 
 func main() {
@@ -67,6 +73,8 @@ func main() {
 	flag.StringVar(&c.zimDirs, "zim-dir", "", "folder(s) holding .zim files, separated by ';' (default: ROOT/kiwix/zim)")
 	flag.IntVar(&c.ctx, "ctx", 8192, "AI context size in tokens")
 	flag.IntVar(&c.threads, "threads", 0, "CPU threads for the AI (0 = llama.cpp default)")
+	flag.IntVar(&c.searchParallel, "search-parallel", 3, "how many books to search at once (lower is better for spinning hard drives)")
+	flag.IntVar(&c.searchBudget, "search-seconds", 12, "give up on books that haven't answered after this many seconds")
 	flag.IntVar(&c.port, "port", 8080, "port for the chat page")
 	flag.IntVar(&c.llamaPort, "llama-port", 8079, "internal port for llama-server")
 	flag.IntVar(&c.kiwixPort, "kiwix-port", 8082, "internal port for kiwix-serve")
@@ -118,7 +126,7 @@ func main() {
 		case serve == "":
 			log.Printf("kiwix-serve was not found in %s, so the AI will answer without the library.", filepath.Join(c.root, "apps", "kiwix-tools"))
 		default:
-			args := []string{"--address=127.0.0.1", "--port=" + strconv.Itoa(c.kiwixPort), "--urlRootLocation=/library", "--threads=8"}
+			args := []string{"--address=127.0.0.1", "--port=" + strconv.Itoa(c.kiwixPort), "--urlRootLocation=/library", "--threads=8", "--skipInvalid"}
 			args = append(args, zims...)
 			cmd, err := startChild(serve, args, filepath.Join(c.logDir, "doomsday-kiwix-serve.log"))
 			if err != nil {
@@ -127,6 +135,14 @@ func main() {
 				children = append(children, cmd)
 				kiwixBase = fmt.Sprintf("http://127.0.0.1:%d", c.kiwixPort)
 				log.Printf("Library: %d archives", len(zims))
+				kiwixLog := filepath.Join(c.logDir, "doomsday-kiwix-serve.log")
+				go func() {
+					_ = cmd.Wait()
+					if ctx.Err() == nil {
+						log.Printf("The library program (kiwix-serve) stopped, so the AI will answer without the library. See %s", kiwixLog)
+						kiwixDied.Store(true)
+					}
+				}()
 			}
 		}
 	}
@@ -172,6 +188,8 @@ func main() {
 	}
 
 	lib := newLibrary(kiwixBase)
+	lib.parallel = max(1, c.searchParallel)
+	lib.budget = time.Duration(max(2, c.searchBudget)) * time.Second
 	ai := &llm{base: llamaBase}
 	srv := newServer(c, lib, ai)
 
@@ -193,6 +211,9 @@ func main() {
 				log.Printf("Library search is not available: %v", err)
 			} else {
 				log.Printf("Library ready: %d books searchable", len(lib.books))
+				t := time.Now()
+				lib.warmUp(ctx)
+				log.Printf("Library search index warmed up in %.0fs", time.Since(t).Seconds())
 			}
 		}
 	}()

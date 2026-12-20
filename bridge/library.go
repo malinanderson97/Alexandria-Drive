@@ -13,16 +13,20 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 )
 
 // library searches the ZIM archives through the local kiwix-serve (served under /library).
 type library struct {
-	base   string
-	client *http.Client
-	mu     sync.RWMutex
-	books  []book
+	base     string
+	client   *http.Client
+	parallel int           // books searched at once
+	budget   time.Duration // time limit for one search across all books
+	warm     atomic.Bool
+	mu       sync.RWMutex
+	books    []book
 }
 
 type book struct {
@@ -42,7 +46,7 @@ type hit struct {
 }
 
 func newLibrary(base string) *library {
-	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}}
+	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, parallel: 3, budget: 12 * time.Second}
 }
 
 func (l *library) available() bool {
@@ -62,7 +66,17 @@ func (l *library) load(ctx context.Context) error {
 	if l.base == "" {
 		return fmt.Errorf("no library")
 	}
-	if !waitHealthy(ctx, l.base+"/library/", 5*time.Minute) {
+	wctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go func() {
+		for wctx.Err() == nil {
+			if kiwixDied.Load() {
+				cancel()
+			}
+			time.Sleep(500 * time.Millisecond)
+		}
+	}()
+	if !waitHealthy(wctx, l.base+"/library/", 5*time.Minute) {
 		return fmt.Errorf("kiwix-serve did not start")
 	}
 	body, err := l.get(ctx, "/library/catalog/v2/entries?count=-1")
@@ -136,21 +150,33 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 		return nil
 	}
 
+	// A few books at a time: on a spinning hard drive, searching dozens of books at once makes
+	// the disk jump around so much that everything slows to a crawl. Books that haven't answered
+	// within the time budget are skipped for this question.
+	sctx, cancel := context.WithTimeout(ctx, l.budget)
+	defer cancel()
+	queue := make(chan book, len(books))
+	for _, b := range prioritise(books) {
+		queue <- b
+	}
+	close(queue)
 	var mu sync.Mutex
 	var all []hit
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, 6)
-	for _, b := range books {
+	for w := 0; w < max(1, l.parallel); w++ {
 		wg.Add(1)
-		go func(b book) {
+		go func() {
 			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-			hits := l.searchBook(ctx, b, terms)
-			mu.Lock()
-			all = append(all, hits...)
-			mu.Unlock()
-		}(b)
+			for b := range queue {
+				if sctx.Err() != nil {
+					return
+				}
+				hits := l.searchBook(sctx, b, terms)
+				mu.Lock()
+				all = append(all, hits...)
+				mu.Unlock()
+			}
+		}()
 	}
 	wg.Wait()
 
@@ -200,18 +226,25 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 func (l *library) searchBook(ctx context.Context, b book, terms []string) []hit {
 	// Kiwix full-text search needs every word to match, so drop the least important words
 	// (the AI lists the most important first) until something is found.
-	for n := len(terms); n >= 1; n-- {
-		q := strings.Join(terms[:n], " ")
-		hits, err := l.fullText(ctx, b, q, 4)
+	// At most two tries per book (all words, then the two most important) to keep disk reads low.
+	tries := []int{len(terms)}
+	if len(terms) > 2 {
+		tries = append(tries, 2)
+	}
+	for _, n := range tries {
+		hits, err := l.fullText(ctx, b, strings.Join(terms[:n], " "), 4)
 		if err != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
 			break // no full-text index in this book: fall back to titles
 		}
 		if len(hits) > 0 {
 			return hits
 		}
-		if n <= 2 && len(terms) > 2 {
-			break
-		}
+	}
+	if ctx.Err() != nil {
+		return nil
 	}
 	return l.titles(ctx, b, strings.Join(terms, " "), 2)
 }
@@ -417,5 +450,45 @@ func cleanTerms(s string, max int) []string {
 			break
 		}
 	}
+	return out
+}
+
+// warmUp runs one small search in every book, one book at a time, while the AI model is still
+// loading. That pulls the start of each search index into memory, so the first real question
+// doesn't have to wait for a cold disk.
+func (l *library) warmUp(ctx context.Context) {
+	l.mu.RLock()
+	books := append([]book(nil), l.books...)
+	l.mu.RUnlock()
+	for _, b := range books {
+		if ctx.Err() != nil {
+			return
+		}
+		wctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+		_, _ = l.fullText(wctx, b, "water", 1)
+		cancel()
+	}
+	l.warm.Store(true)
+}
+
+// prioritise puts the broadest, most useful books first, so they are searched even if the time
+// budget runs out on a slow drive.
+func prioritise(books []book) []book {
+	rank := func(b book) int {
+		n := strings.ToLower(b.Name + " " + b.Title)
+		switch {
+		case strings.Contains(n, "medicine") || strings.Contains(n, "wikimed"):
+			return 0
+		case strings.Contains(n, "wikipedia"):
+			return 1
+		case strings.Contains(n, "survival") || strings.Contains(n, "prepper") || strings.Contains(n, "first aid") || strings.Contains(n, "wikihow"):
+			return 2
+		case strings.Contains(n, "gutenberg") || strings.Contains(n, "khan") || strings.Contains(n, "openstreetmap") || strings.Contains(n, "maps"):
+			return 4
+		}
+		return 3
+	}
+	out := append([]book(nil), books...)
+	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
 	return out
 }
