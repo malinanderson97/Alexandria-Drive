@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doomsday AI</title>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#2c313a; --text:#e6e6e6; --muted:#9aa3ad; --accent:#e0a040; --user:#263041; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f6f6f4; --panel:#ffffff; --line:#dddcd6; --text:#1d1d1d; --muted:#5f6670; --accent:#a8650a; --user:#e9eef6; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; letter-spacing:.02em; }
+  header .info { color:var(--muted); font-size:13px; flex:1; min-width:160px; }
+  header a { color:var(--accent); font-size:14px; text-decoration:none; }
+  header button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:6px; padding:4px 10px; cursor:pointer; font:inherit; font-size:13px; }
+  main { flex:1; overflow-y:auto; padding:16px; }
+  .wrap { max-width:820px; margin:0 auto; }
+  .msg { margin:0 0 18px; padding:12px 14px; border-radius:10px; background:var(--panel); border:1px solid var(--line); overflow-wrap:anywhere; }
+  .msg.user { background:var(--user); white-space:pre-wrap; }
+  .msg .body p { margin:0 0 .6em; } .msg .body p:last-child { margin-bottom:0; }
+  .msg .body ul, .msg .body ol { margin:.2em 0 .6em; padding-left:1.4em; }
+  .status { color:var(--muted); font-size:14px; font-style:italic; margin-bottom:6px; }
+  .sources { margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); font-size:14px; }
+  .sources div { margin:2px 0; }
+  .sources a { color:var(--accent); }
+  .sources .book { color:var(--muted); }
+  .timing { color:var(--muted); font-size:12px; margin-top:6px; }
+  .cite { color:var(--accent); font-size:.85em; vertical-align:super; text-decoration:none; }
+  .error { color:#e5534b; }
+  .empty { color:var(--muted); text-align:center; margin-top:12vh; }
+  .empty h2 { color:var(--text); font-size:20px; margin-bottom:6px; }
+  form { border-top:1px solid var(--line); background:var(--panel); padding:10px 16px 12px; }
+  form .wrap { display:flex; gap:8px; align-items:flex-end; }
+  textarea { flex:1; resize:none; min-height:46px; max-height:200px; padding:11px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; }
+  form button { padding:11px 18px; border-radius:8px; border:0; background:var(--accent); color:#111; font:inherit; font-weight:600; cursor:pointer; }
+  form button:disabled { opacity:.5; cursor:default; }
+  .opts { max-width:820px; margin:6px auto 0; color:var(--muted); font-size:13px; display:flex; gap:16px; flex-wrap:wrap; }
+  .opts label { cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DOOMSDAY AI</h1>
+  <span class="info" id="info">Loading...</span>
+  <a href="/library/" target="_blank" rel="noopener">Open the library</a>
+  <button type="button" id="clear">New chat</button>
+</header>
+<main id="log"><div class="wrap" id="list">
+  <div class="empty" id="empty">
+    <h2>Ask anything. The AI searches your offline library and answers from it.</h2>
+    <div>Everything runs on this computer from the files on your drive. No internet is used.</div>
+  </div>
+</div></main>
+<form id="form">
+  <div class="wrap">
+    <textarea id="q" rows="1" placeholder="e.g. How do I purify river water?" autofocus></textarea>
+    <button id="send" type="submit">Ask</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="uselib" checked> Search the library</label>
+    <span>Enter to send, Shift+Enter for a new line</span>
+  </div>
+</form>
+<script>
+"use strict";
+const list = document.getElementById("list");
+const logEl = document.getElementById("log");
+const q = document.getElementById("q");
+const sendBtn = document.getElementById("send");
+const useLib = document.getElementById("uselib");
+const info = document.getElementById("info");
+let history = [];
+let busy = false;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function scrollDown() { logEl.scrollTop = logEl.scrollHeight; }
+
+// Small, safe Markdown: paragraphs, lists, **bold**, *italic*, `code` and [n] citations.
+function inline(parent, text, sources) {
+  const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[\d+(?:,\s*\d+)*\])/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+    const t = m[0];
+    if (t.startsWith("**")) parent.appendChild(el("strong", "", t.slice(2, -2)));
+    else if (t.startsWith("`")) parent.appendChild(el("code", "", t.slice(1, -1)));
+    else if (t.startsWith("*")) parent.appendChild(el("em", "", t.slice(1, -1)));
+    else {
+      const nums = t.slice(1, -1).split(",").map(s => parseInt(s, 10));
+      nums.forEach(n => {
+        const src = (sources || []).find(s => s.n === n);
+        const a = el("a", "cite", "[" + n + "]");
+        if (src) { a.href = src.url; a.target = "_blank"; a.rel = "noopener"; a.title = src.title + " (" + src.book + ")"; }
+        parent.appendChild(a);
+      });
+    }
+    last = m.index + t.length;
+  }
+  if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+}
+function render(target, text, sources) {
+  target.textContent = "";
+  let listEl = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.trimEnd();
+    const ul = line.match(/^\s*[-*•]\s+(.*)/);
+    const ol = line.match(/^\s*\d+[.)]\s+(.*)/);
+    const h = line.match(/^#{1,4}\s+(.*)/);
+    if (ul || ol) {
+      const kind = ul ? "UL" : "OL";
+      if (!listEl || listEl.tagName !== kind) { listEl = el(kind.toLowerCase()); target.appendChild(listEl); }
+      const li = el("li"); inline(li, (ul || ol)[1], sources); listEl.appendChild(li);
+    } else if (line.trim() === "") {
+      listEl = null;
+    } else {
+      listEl = null;
+      const p = el("p");
+      if (h) { const s = el("strong"); inline(s, h[1], sources); p.appendChild(s); } else inline(p, line, sources);
+      target.appendChild(p);
+    }
+  }
+}
+
+function addUser(text) {
+  document.getElementById("empty")?.remove();
+  list.appendChild(el("div", "msg user", text));
+}
+
+async function ask(text) {
+  busy = true; sendBtn.disabled = true;
+  history.push({ role: "user", content: text });
+  addUser(text);
+  const box = el("div", "msg");
+  const status = el("div", "status", "Starting...");
+  const body = el("div", "body");
+  box.append(status, body);
+  list.appendChild(box);
+  scrollDown();
+
+  let answer = "", sources = [];
+  try {
+    const resp = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history, useLibrary: useLib.checked })
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!chunk.startsWith("data:")) continue;
+        const ev = JSON.parse(chunk.slice(5));
+        if (ev.type === "status") status.textContent = ev.data;
+        else if (ev.type === "sources") sources = ev.data || [];
+        else if (ev.type === "token") { answer += ev.data; render(body, answer, sources); scrollDown(); }
+        else if (ev.type === "error") { status.textContent = ""; body.appendChild(el("div", "error", ev.data)); }
+        else if (ev.type === "done") {
+          const t = ev.data || {};
+          box.appendChild(el("div", "timing", "Answered in " + Math.round(t.total || 0) + " s" +
+            (t.search !== undefined ? " (library search " + (t.search).toFixed(1) + " s)" : "")));
+        }
+      }
+    }
+  } catch (e) {
+    body.appendChild(el("div", "error", "Lost contact with the AI. Is the Doomsday window still open? (" + e.message + ")"));
+  }
+  status.remove();
+  if (sources.length) {
+    const s = el("div", "sources");
+    s.appendChild(el("div", "book", "From your library:"));
+    sources.forEach(src => {
+      const d = el("div");
+      d.appendChild(document.createTextNode("[" + src.n + "] "));
+      const a = el("a", "", src.title); a.href = src.url; a.target = "_blank"; a.rel = "noopener";
+      d.append(a, el("span", "book", "  " + src.book));
+      s.appendChild(d);
+    });
+    box.insertBefore(s, box.querySelector(".timing"));
+  } else if (useLib.checked && answer) {
+    box.insertBefore(el("div", "sources book", "Nothing matching was found in the library, so this answer is from the AI's own knowledge."), box.querySelector(".timing"));
+  }
+  render(body, answer, sources);
+  if (answer) history.push({ role: "assistant", content: answer });
+  else history.pop();
+  busy = false; sendBtn.disabled = false; q.focus(); scrollDown();
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = q.value.trim();
+  if (!text || busy) return;
+  q.value = ""; q.style.height = "";
+  ask(text);
+});
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("form").requestSubmit(); }
+});
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 200) + "px"; });
+document.getElementById("clear").addEventListener("click", () => {
+  if (busy) return;
+  history = []; list.textContent = "";
+  const e = el("div", "empty"); e.id = "empty";
+  e.append(el("h2", "", "New chat. Ask anything."));
+  list.appendChild(e);
+});
+
+async function poll() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    info.textContent = (s.model || "AI") + " · " + (s.books ? s.books + (s.books === 1 ? " library book" : " library books") + " searchable" : "library not available") +
+      (s.ready ? "" : " · loading the model...");
+    if (s.books === 0) { useLib.checked = false; useLib.disabled = true; }
+    else useLib.disabled = false;
+    if (!s.ready || !s.books) setTimeout(poll, 2000);
+  } catch { setTimeout(poll, 3000); }
+}
+poll();
+</script>
+</body>
+</html>

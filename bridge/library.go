@@ -1,0 +1,421 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"encoding/xml"
+	"fmt"
+	"html"
+	"io"
+	"net/http"
+	"net/url"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+	"unicode"
+)
+
+// library searches the ZIM archives through the local kiwix-serve (served under /library).
+type library struct {
+	base   string
+	client *http.Client
+	mu     sync.RWMutex
+	books  []book
+}
+
+type book struct {
+	Name     string
+	Title    string
+	Language string
+}
+
+type hit struct {
+	Book    book
+	Title   string
+	Path    string // /library/content/<book>/<article>
+	Snippet string
+	Rank    int // position in that book's own results
+	Score   float64
+	Text    string // excerpt we hand to the AI
+}
+
+func newLibrary(base string) *library {
+	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}}
+}
+
+func (l *library) available() bool {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return len(l.books) > 0
+}
+
+func (l *library) bookCount() int {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return len(l.books)
+}
+
+// load waits for kiwix-serve and reads its catalog of books.
+func (l *library) load(ctx context.Context) error {
+	if l.base == "" {
+		return fmt.Errorf("no library")
+	}
+	if !waitHealthy(ctx, l.base+"/library/", 5*time.Minute) {
+		return fmt.Errorf("kiwix-serve did not start")
+	}
+	body, err := l.get(ctx, "/library/catalog/v2/entries?count=-1")
+	if err != nil {
+		return err
+	}
+	var feed struct {
+		Entries []struct {
+			Name     string `xml:"name"`
+			Title    string `xml:"title"`
+			Language string `xml:"language"`
+			Links    []struct {
+				Type string `xml:"type,attr"`
+				Href string `xml:"href,attr"`
+			} `xml:"link"`
+		} `xml:"entry"`
+	}
+	if err := xml.Unmarshal(body, &feed); err != nil {
+		return fmt.Errorf("reading the library catalog: %w", err)
+	}
+	var books []book
+	for _, e := range feed.Entries {
+		// kiwix-serve names each book after its file (its content link), not the catalog name.
+		name := ""
+		for _, ln := range e.Links {
+			if ln.Type == "text/html" && strings.HasPrefix(ln.Href, "/library/content/") {
+				name = strings.TrimPrefix(ln.Href, "/library/content/")
+			}
+		}
+		if name != "" {
+			books = append(books, book{Name: name, Title: e.Title, Language: e.Language})
+		}
+	}
+	if len(books) == 0 {
+		return fmt.Errorf("the library catalog is empty")
+	}
+	l.mu.Lock()
+	l.books = books
+	l.mu.Unlock()
+	return nil
+}
+
+func (l *library) get(ctx context.Context, path string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, "GET", l.base+path, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := l.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("%s: HTTP %d", path, resp.StatusCode)
+	}
+	return b, nil
+}
+
+// search runs the query against every book in parallel and returns the best articles overall.
+// Each book's own full-text index (Xapian) does the heavy lifting, so this stays fast even for
+// hundreds of GB: nothing is scanned, only looked up.
+func (l *library) search(ctx context.Context, terms []string, maxArticles int) []hit {
+	l.mu.RLock()
+	books := append([]book(nil), l.books...)
+	l.mu.RUnlock()
+	if len(books) == 0 || len(terms) == 0 {
+		return nil
+	}
+
+	var mu sync.Mutex
+	var all []hit
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 6)
+	for _, b := range books {
+		wg.Add(1)
+		go func(b book) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			hits := l.searchBook(ctx, b, terms)
+			mu.Lock()
+			all = append(all, hits...)
+			mu.Unlock()
+		}(b)
+	}
+	wg.Wait()
+
+	// Score: the book's own ranking, plus how many search words appear in the title and snippet.
+	for i := range all {
+		h := &all[i]
+		h.Score = 3.0 / float64(h.Rank+1)
+		title := strings.ToLower(h.Title)
+		snip := strings.ToLower(h.Snippet)
+		for _, t := range terms {
+			if strings.Contains(title, stemPrefix(t)) {
+				h.Score += 2
+			}
+			if strings.Contains(snip, stemPrefix(t)) {
+				h.Score += 0.5
+			}
+		}
+		if strings.EqualFold(strings.TrimSpace(h.Title), strings.Join(terms, " ")) {
+			h.Score += 3
+		}
+		// Index and navigation pages ("Category:...", "Portal:...") make poor sources.
+		if i := strings.Index(h.Title, ":"); i > 0 && i < 12 && !strings.Contains(h.Title[:i], " ") {
+			h.Score = -1
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].Score > all[j].Score })
+
+	// Take the best, at most 2 per book and no duplicate titles.
+	var out []hit
+	perBook := map[string]int{}
+	seen := map[string]bool{}
+	for _, h := range all {
+		key := strings.ToLower(h.Title)
+		if h.Score < 0 || seen[key] || perBook[h.Book.Name] >= 2 {
+			continue
+		}
+		seen[key] = true
+		perBook[h.Book.Name]++
+		out = append(out, h)
+		if len(out) == maxArticles {
+			break
+		}
+	}
+	return out
+}
+
+func (l *library) searchBook(ctx context.Context, b book, terms []string) []hit {
+	// Kiwix full-text search needs every word to match, so drop the least important words
+	// (the AI lists the most important first) until something is found.
+	for n := len(terms); n >= 1; n-- {
+		q := strings.Join(terms[:n], " ")
+		hits, err := l.fullText(ctx, b, q, 4)
+		if err != nil {
+			break // no full-text index in this book: fall back to titles
+		}
+		if len(hits) > 0 {
+			return hits
+		}
+		if n <= 2 && len(terms) > 2 {
+			break
+		}
+	}
+	return l.titles(ctx, b, strings.Join(terms, " "), 2)
+}
+
+func (l *library) fullText(ctx context.Context, b book, q string, n int) ([]hit, error) {
+	v := url.Values{"books.name": {b.Name}, "pattern": {q}, "format": {"xml"}, "pageLength": {fmt.Sprint(n)}}
+	body, err := l.get(ctx, "/library/search?"+v.Encode())
+	if err != nil {
+		return nil, err
+	}
+	var rss struct {
+		Items []struct {
+			Title       string `xml:"title"`
+			Link        string `xml:"link"`
+			Description string `xml:"description"`
+		} `xml:"channel>item"`
+	}
+	if err := xml.Unmarshal(body, &rss); err != nil {
+		return nil, err
+	}
+	var hits []hit
+	for i, it := range rss.Items {
+		hits = append(hits, hit{Book: b, Title: it.Title, Path: it.Link, Snippet: stripTags(it.Description), Rank: i})
+	}
+	return hits, nil
+}
+
+func (l *library) titles(ctx context.Context, b book, q string, n int) []hit {
+	v := url.Values{"content": {b.Name}, "term": {q}, "count": {fmt.Sprint(n)}}
+	body, err := l.get(ctx, "/library/suggest?"+v.Encode())
+	if err != nil {
+		return nil
+	}
+	var sugg []struct {
+		Label string `json:"label"`
+		Value string `json:"value"`
+		Kind  string `json:"kind"`
+		Path  string `json:"path"`
+	}
+	if json.Unmarshal(body, &sugg) != nil {
+		return nil
+	}
+	var hits []hit
+	for i, s := range sugg {
+		if s.Kind != "path" || s.Path == "" {
+			continue
+		}
+		p := "/library/content/" + b.Name + "/" + strings.TrimPrefix(s.Path, "/")
+		hits = append(hits, hit{Book: b, Title: stripTags(s.Value), Path: p, Rank: i + 2})
+	}
+	return hits
+}
+
+// read fetches an article and keeps the paragraphs that best match the search words.
+func (l *library) read(ctx context.Context, h *hit, terms []string, budget int) error {
+	body, err := l.get(ctx, h.Path)
+	if err != nil {
+		return err
+	}
+	paras := articleParagraphs(string(body))
+	if len(paras) == 0 {
+		h.Text = h.Snippet
+		return nil
+	}
+	type scored struct {
+		i     int
+		score float64
+	}
+	var ss []scored
+	for i, p := range paras {
+		lp := strings.ToLower(p)
+		s := 0.0
+		for j, t := range terms {
+			c := strings.Count(lp, stemPrefix(t))
+			if c > 0 {
+				w := 1.0 / float64(j+1) // earlier words matter more
+				s += w * (1 + 0.3*float64(min(c, 5)))
+			}
+		}
+		if i == 0 {
+			s += 0.8 // the opening paragraph usually defines the topic
+		}
+		ss = append(ss, scored{i, s})
+	}
+	sort.SliceStable(ss, func(a, b int) bool { return ss[a].score > ss[b].score })
+	keep := map[int]bool{}
+	used := 0
+	for _, s := range ss {
+		if s.score <= 0 {
+			break
+		}
+		p := paras[s.i]
+		if used+len(p) > budget {
+			if used > budget/2 {
+				continue
+			}
+			p = p[:budget-used]
+		}
+		keep[s.i] = true
+		used += len(p)
+		if used >= budget {
+			break
+		}
+	}
+	var b strings.Builder
+	for i, p := range paras {
+		if keep[i] {
+			if len(p) > budget {
+				p = p[:budget]
+			}
+			b.WriteString(p)
+			b.WriteString("\n")
+		}
+	}
+	h.Text = strings.TrimSpace(b.String())
+	if h.Text == "" {
+		h.Text = h.Snippet
+	}
+	return nil
+}
+
+var (
+	reDrop  = regexp.MustCompile(`(?is)<(script|style|noscript|svg|math|table|figure|nav|footer|header|sup)\b.*?</(script|style|noscript|svg|math|table|figure|nav|footer|header|sup)>`)
+	reBlock = regexp.MustCompile(`(?i)</?(p|div|li|h[1-6]|br|dd|dt|pre|blockquote|section|tr)\b[^>]*>`)
+	reTag   = regexp.MustCompile(`(?s)<[^>]*>`)
+	reSpace = regexp.MustCompile(`[ \t\r\f\v\x{00a0}]+`)
+	reBody  = regexp.MustCompile(`(?is)<body[^>]*>(.*)</body>`)
+)
+
+func stripTags(s string) string {
+	s = reTag.ReplaceAllString(s, "")
+	return strings.TrimSpace(reSpace.ReplaceAllString(html.UnescapeString(s), " "))
+}
+
+// articleParagraphs turns article HTML into plain-text paragraphs, dropping tables, menus and
+// references, and very short lines.
+func articleParagraphs(page string) []string {
+	if m := reBody.FindStringSubmatch(page); m != nil {
+		page = m[1]
+	}
+	page = reDrop.ReplaceAllString(page, " ")
+	page = reBlock.ReplaceAllString(page, "\n")
+	page = reTag.ReplaceAllString(page, "")
+	page = html.UnescapeString(page)
+	var out []string
+	for _, line := range strings.Split(page, "\n") {
+		line = strings.TrimSpace(reSpace.ReplaceAllString(line, " "))
+		if len(line) < 60 || !strings.ContainsAny(line, ".:;!?") {
+			continue
+		}
+		lower := strings.ToLower(line)
+		if strings.HasPrefix(lower, "retrieved from") || strings.HasPrefix(lower, "this article") && strings.Contains(lower, "license") {
+			continue
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
+// stemPrefix is a crude stem: "bleeding" and "bleed" both match "blee"-ish prefixes. It keeps
+// at least 4 letters so short words stay exact.
+func stemPrefix(t string) string {
+	t = strings.ToLower(t)
+	r := []rune(t)
+	if len(r) <= 4 {
+		return t
+	}
+	n := len(r) - 2
+	if n < 4 {
+		n = 4
+	}
+	if n > 7 {
+		n = 7
+	}
+	return string(r[:n])
+}
+
+var stopwords = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields(`a an the and or but if of to in on at by for with from into onto about as is are was were be been being
+	do does did doing have has had having i me my we our you your he she it its they them their this that these those
+	what which who whom whose when where why how can could should would will shall may might must not no yes so than then
+	there here just also very too more most much many some any all each few other such own same only up down out over under
+	again further once please tell explain show give help need want know find search keywords query library`) {
+		stopwords[w] = true
+	}
+}
+
+// cleanTerms splits text into search words, dropping punctuation, duplicates and filler words.
+func cleanTerms(s string, max int) []string {
+	f := strings.FieldsFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '-' && r != '\'' })
+	var out []string
+	seen := map[string]bool{}
+	for _, w := range f {
+		w = strings.Trim(strings.ToLower(w), "-'")
+		if len(w) < 2 || stopwords[w] || seen[w] {
+			continue
+		}
+		seen[w] = true
+		out = append(out, w)
+		if len(out) == max {
+			break
+		}
+	}
+	return out
+}

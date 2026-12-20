@@ -23,7 +23,7 @@ Full research write-up: [ai-model-research.md](ai-model-research.md)
 
 ## Using the Kiwix library
 
-- The model searches the ZIM files' built-in full-text index through a tool (MCP server using libzim, such as mcp-offline-wikipedia), then answers with the article as its source.
+- Built (December 2026): `doomsday-bridge` searches the ZIM files' built-in full-text index through the local kiwix-serve, reads the best articles and has the model answer with numbered sources. See [library-search.md](library-search.md).
 - No full vector embedding of Wikipedia (too big for a handheld). Maybe later: a small vector index over the most critical survival and first-aid material.
 - Expect slow answers: an informal test went from ~9 s to ~2 min per answer with lookup, but from 4/13 to 11/13 correct.
 

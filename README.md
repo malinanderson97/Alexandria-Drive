@@ -1,11 +1,12 @@
-# Doomsday: a free offline survival kit
+# Doomsday: quick AI answers from your own offline survival library
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
-Doomsday puts a library of survival, medical, repair and general knowledge on your own drive, together with AI assistants you can ask questions. Everything runs on your own computer with no internet connection once it's installed, so it still works if the internet, the power grid or the phone network goes down.
+Ask a question and an AI running on your own computer searches a library of survival, medical, repair and general knowledge, then gives you a quick answer with numbered links to the articles it used. Everything lives on your own drive and needs no internet connection once it's installed, so it still works if the internet, the power grid or the phone network goes down.
 
 **What's in it**
 
+- **Quick answers that search the library.** The AI looks your question up in the built-in search index of every book on the drive (about a second, even for hundreds of GB), reads the best few articles and answers from them, so you can click through and check.
 - **An offline library** (read with the free Kiwix app): Wikipedia, medical encyclopedias and first-aid guides, NHS and government emergency advice, water, food and farming guides, repair manuals (iFixit and more), knots, renewable energy, maps, and thousands of answered how-to questions.
 - **Offline AI assistants** that run on an ordinary computer: open models from Google (Gemma 4) and Alibaba (Qwen 3.5), a medical second-opinion model (MedGemma), and "heretic" versions with their refusals removed for emergencies where a normal model might refuse to help.
 - **The Kiwix reader app** for Windows, Mac, Linux and Android, kept on the drive, so you can read the library on any computer or copy it to a phone.
@@ -31,7 +32,7 @@ Pick the kit that fits your drive. Each download is a small zip with an installe
 
 - `start-kiwix-reader` opens the Kiwix app to read the library.
 - `start-library` opens the whole library in your web browser.
-- `start-ai-chat` lets you pick an AI model and chat with it in your web browser.
+- `start-ai-chat` is the quickest way to an answer: pick an AI model, then ask in your web browser. The AI searches the library and answers with numbered sources you can open.
 
 **Please note:** AI models make mistakes. For medical or dangerous tasks, check what the AI says against the library and get professional help whenever you can. The "heretic" models answer things normal models refuse; they know nothing extra and can be confidently wrong, so use the normal models first. Free to use and share, with no warranty. Licences: [LICENSES.txt](kit/root/LICENSES.txt).
 
@@ -40,6 +41,8 @@ Pick the kit that fits your drive. Each download is a small zip with an installe
 Doomsday also includes research for a future solar and hand-crank powered handheld computer to carry the kit. How the kits are built and published: [docs/download-kits.md](docs/download-kits.md).
 
 ## Docs
+
+- [How library search works](docs/library-search.md)
 
 - [AI model plan](docs/ai-models.md)
 - [AI model research](docs/ai-model-research.md)

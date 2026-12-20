@@ -1,7 +1,8 @@
 DOOMSDAY OFFLINE SURVIVAL KIT
 =============================
-A free offline library of survival, medical, repair and general knowledge (Kiwix), plus local AI
-models you can chat with, all running on your own computer with no internet once installed.
+Quick AI answers from your own offline library of survival, medical, repair and general knowledge
+(Kiwix). Ask a question and a local AI searches the library and answers from it, all on your own
+computer with no internet once installed.
 
 This download is small. The installer fetches the actual content (tens to hundreds of GB) straight
 from the original publishers: archives from Kiwix, AI models from Hugging Face, programs from
@@ -21,8 +22,11 @@ HOW TO INSTALL
 
 HOW TO USE (OFFLINE)
 --------------------
- Chat with the AI:   Windows: start-ai-chat.cmd    macOS/Linux: ./start-ai-chat.sh
+ Ask the AI:         Windows: start-ai-chat.cmd    macOS/Linux: ./start-ai-chat.sh
                      Pick a model by number. The chat opens in your browser at http://127.0.0.1:8080
+                     The AI searches the library on this drive, answers from the best articles and
+                     lists them as numbered sources you can click to read. Untick "Search the
+                     library" for a plain chat. Nothing goes online.
  Read the library:   Windows: start-kiwix-reader.cmd    macOS/Linux: ./start-kiwix-reader.sh
                      Opens the Kiwix reader app. Use "Open file" and pick a book in kiwix\zim.
                      Or: start-library.cmd / ./start-library.sh opens every book at once in your
