@@ -155,14 +155,32 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 	// within the time budget are skipped for this question.
 	sctx, cancel := context.WithTimeout(ctx, l.budget)
 	defer cancel()
-	queue := make(chan book, len(books))
-	for _, b := range prioritise(books) {
-		queue <- b
-	}
-	close(queue)
+	// The core books (Wikipedia, WikiMed, Appropedia) are searched straight away, each on its
+	// own, and get extra time: they are big, so a cold search on a hard drive can be slow, but
+	// they hold most of the answers. The rest share a few workers and the normal time budget.
+	cctx, ccancel := context.WithTimeout(ctx, l.budget+10*time.Second)
+	defer ccancel()
 	var mu sync.Mutex
 	var all []hit
 	var wg sync.WaitGroup
+	add := func(h []hit) {
+		mu.Lock()
+		all = append(all, h...)
+		mu.Unlock()
+	}
+	queue := make(chan book, len(books))
+	for _, b := range prioritise(books) {
+		if isCore(b) {
+			wg.Add(1)
+			go func(b book) {
+				defer wg.Done()
+				add(l.searchBook(cctx, b, terms))
+			}(b)
+		} else {
+			queue <- b
+		}
+	}
+	close(queue)
 	for w := 0; w < max(1, l.parallel); w++ {
 		wg.Add(1)
 		go func() {
@@ -171,10 +189,7 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 				if sctx.Err() != nil {
 					return
 				}
-				hits := l.searchBook(sctx, b, terms)
-				mu.Lock()
-				all = append(all, hits...)
-				mu.Unlock()
+				add(l.searchBook(sctx, b, terms))
 			}
 		}()
 	}
@@ -194,8 +209,14 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 				h.Score += 0.5
 			}
 		}
-		if strings.EqualFold(strings.TrimSpace(h.Title), strings.Join(terms, " ")) {
-			h.Score += 3
+		phrase := strings.Join(terms[:min(2, len(terms))], " ")
+		if strings.EqualFold(strings.TrimSpace(h.Title), strings.Join(terms, " ")) || strings.EqualFold(strings.TrimSpace(h.Title), phrase) {
+			h.Score += 6 // the article is about exactly this
+		} else if len(terms) > 1 && strings.Contains(title, strings.ToLower(phrase)) {
+			h.Score += 3 // the title has the key phrase, e.g. "Concentrated solar still"
+		}
+		if isCore(h.Book) {
+			h.Score += 1
 		}
 		// Index and navigation pages ("Category:...", "Portal:...") make poor sources.
 		if i := strings.Index(h.Title, ":"); i > 0 && i < 12 && !strings.Contains(h.Title[:i], " ") {
@@ -491,4 +512,10 @@ func prioritise(books []book) []book {
 	out := append([]book(nil), books...)
 	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
 	return out
+}
+
+// isCore marks the big general references that are always searched in full.
+func isCore(b book) bool {
+	n := strings.ToLower(b.Name + " " + b.Title)
+	return strings.Contains(n, "wikipedia") || strings.Contains(n, "wikimed") || strings.Contains(n, "medicine") || strings.Contains(n, "appropedia")
 }
