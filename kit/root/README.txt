@@ -23,18 +23,22 @@ HOW TO USE (OFFLINE)
 --------------------
  Chat with the AI:   Windows: start-ai-chat.cmd    macOS/Linux: ./start-ai-chat.sh
                      Pick a model by number. The chat opens in your browser at http://127.0.0.1:8080
- Read the library:   Windows: start-library.cmd    macOS/Linux: ./start-library.sh
-                     Opens in your browser at http://127.0.0.1:8081
-                     You can also open the .zim files in kiwix\zim with the Kiwix app
-                     (https://kiwix.org/en/applications/), including on phones.
+ Read the library:   Windows: start-kiwix-reader.cmd    macOS/Linux: ./start-kiwix-reader.sh
+                     Opens the Kiwix reader app. Use "Open file" and pick a book in kiwix\zim.
+                     Or: start-library.cmd / ./start-library.sh opens every book at once in your
+                     browser at http://127.0.0.1:8081
+ Kiwix reader apps:  The installer puts the Kiwix app for Windows, Mac, Linux and Android on the
+                     drive, in apps\kiwix-reader, so you can read the library on any computer, and
+                     copy books to a phone (install kiwix.apk, then open the .zim files).
 
 THE KITS
 --------
- Kit            Library                                            AI models               Total     Drive
- Pocket         Core set with a small Wikipedia (47 GB)            Gemma 4 E2B (4 GB)      ~51 GB    64 GB
- Handheld       Core set, all of Wikipedia text-only (85 GB)       Gemma 4 E4B + E2B       ~96 GB    128 GB+
- Base station   Core + extended, Wikipedia with pictures (267 GB)  All 7 normal models     ~318 GB   512 GB
- Everything     Adds all of Project Gutenberg, Khan Academy and    All models              ~820 GB   1 TB
+ Every kit includes the Kiwix reader apps (0.4 GB).
+ Kit            Library                                            AI models                       Total     Drive
+ Pocket         Core set with a small Wikipedia (47 GB)            Gemma 4 E2B, E4B heretic        ~58 GB    64 GB
+ Handheld       Core set, all of Wikipedia text-only (85 GB)       Gemma 4 E4B, E2B, E4B heretic   ~102 GB   128 GB+
+ Base station   Core + extended, Wikipedia with pictures (267 GB)  All 9 models                    ~343 GB   512 GB
+ Everything     Adds all of Project Gutenberg, Khan Academy and    All 9 models                    ~821 GB   1 TB
                 the world map (744 GB)
  The installer is the same in every kit; you can switch kit with  --kit pocket|handheld|base|everything
 
@@ -45,9 +49,10 @@ AI MODELS
  Gemma 4 12B              Smarter, slower, ~16 GB RAM.
  MedGemma 2 E4B           Medical second opinion only. NOT for diagnosis or treatment decisions.
  Gemma 4 26B A4B          Base-station model, needs 24 GB+ RAM.
- "heretic" models         OPTIONAL, asked during install, off by default. Abliterated: their safety
-                          refusals are removed. They know nothing extra and can be confidently
-                          wrong. Adults only; always check answers against the library.
+ "heretic" models         NO-REFUSALS mode. Abliterated: their safety refusals are removed, so they
+                          answer things a normal model declines. They know nothing extra and can be
+                          confidently wrong. Adults only; always check answers against the library.
+                          Use the normal models by default.
 
 IMPORTANT
 ---------
