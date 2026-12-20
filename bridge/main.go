@@ -74,7 +74,7 @@ func main() {
 	flag.IntVar(&c.ctx, "ctx", 8192, "AI context size in tokens")
 	flag.IntVar(&c.threads, "threads", 0, "CPU threads for the AI (0 = llama.cpp default)")
 	flag.IntVar(&c.searchParallel, "search-parallel", 3, "how many books to search at once (lower is better for spinning hard drives)")
-	flag.IntVar(&c.searchBudget, "search-seconds", 12, "give up on books that haven't answered after this many seconds")
+	flag.IntVar(&c.searchBudget, "search-seconds", 8, "give up on books that haven't answered after this many seconds")
 	flag.IntVar(&c.port, "port", 8080, "port for the chat page")
 	flag.IntVar(&c.llamaPort, "llama-port", 8079, "internal port for llama-server")
 	flag.IntVar(&c.kiwixPort, "kiwix-port", 8082, "internal port for kiwix-serve")

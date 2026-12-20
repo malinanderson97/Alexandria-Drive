@@ -19,8 +19,10 @@ If the excerpts don't cover the question, say so in one short sentence, then ans
 Be practical and clear: short paragraphs or numbered steps. For medical, electrical or other dangerous tasks, give the key safety warnings.`
 
 const queryPrompt = `You write search words for an offline encyclopedia (Wikipedia, WikiMed, survival and repair guides).
-Read the conversation and reply with 2 to 5 search words for the user's LAST message, most important word first.
-Use plain nouns and topic names, not a sentence. Reply with the words only, nothing else.
+Read the conversation and reply with 2 to 4 search words for the user's LAST message.
+Put the topic's own name first and keep it whole, for example "solar still", "tourniquet", "water purification", "splint fracture".
+Don't add general words like design, construction, materials, methods, types or guide.
+Reply with the words only, nothing else.
 If the last message needs no lookup (a greeting, thanks, or a question about the previous answer's wording), reply: NONE`
 
 type server struct {
@@ -216,7 +218,7 @@ func (s *server) searchTerms(ctx context.Context, msgs []message) []string {
 		if strings.HasPrefix(strings.ToUpper(out), "NONE") {
 			return nil
 		}
-		if t := cleanTerms(out, 5); len(t) > 0 {
+		if t := cleanTerms(out, 4); len(t) > 0 {
 			return t
 		}
 	} else {

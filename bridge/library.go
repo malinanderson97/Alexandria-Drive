@@ -46,7 +46,7 @@ type hit struct {
 }
 
 func newLibrary(base string) *library {
-	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, parallel: 3, budget: 12 * time.Second}
+	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, parallel: 3, budget: 8 * time.Second}
 }
 
 func (l *library) available() bool {
@@ -237,16 +237,14 @@ func (l *library) searchBook(ctx context.Context, b book, terms []string) []hit 
 			if ctx.Err() != nil {
 				return nil
 			}
-			break // no full-text index in this book: fall back to titles
+			// No full-text index in this book: look the words up in its titles instead.
+			return l.titles(ctx, b, strings.Join(terms, " "), 2)
 		}
 		if len(hits) > 0 {
 			return hits
 		}
 	}
-	if ctx.Err() != nil {
-		return nil
-	}
-	return l.titles(ctx, b, strings.Join(terms, " "), 2)
+	return nil
 }
 
 func (l *library) fullText(ctx context.Context, b book, q string, n int) ([]hit, error) {
@@ -429,7 +427,9 @@ func init() {
 	do does did doing have has had having i me my we our you your he she it its they them their this that these those
 	what which who whom whose when where why how can could should would will shall may might must not no yes so than then
 	there here just also very too more most much many some any all each few other such own same only up down out over under
-	again further once please tell explain show give help need want know find search keywords query library`) {
+	again further once please tell explain show give help need want know find search keywords query library
+	design construction materials material methods method types type ways way guide guides process techniques technique
+	steps step instructions tips basics overview information`) {
 		stopwords[w] = true
 	}
 }
