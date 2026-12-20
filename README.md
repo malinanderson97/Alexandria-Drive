@@ -1,4 +1,4 @@
-# Doomsday: a free, offline, searchable mega-library
+# Alexandria Drive: a free, offline, searchable mega-library
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
@@ -46,7 +46,7 @@ Pick the kit that fits your drive. Each download is a small zip with an installe
 
 ## About the project
 
-Doomsday also includes research for a future solar and hand-crank powered handheld computer to carry the kit. How the kits are built and published: [docs/download-kits.md](docs/download-kits.md).
+Alexandria Drive (developed in this repository as "Doomsday") also includes research for a future solar and hand-crank powered handheld computer to carry the kit. How the kits are built and published: [docs/download-kits.md](docs/download-kits.md).
 
 ## Docs
 

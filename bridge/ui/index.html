@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doomsday AI</title>
+<title>Alexandria Drive</title>
 <style>
   :root { --bg:#14161a; --panel:#1d2026; --line:#2c313a; --text:#e6e6e6; --muted:#9aa3ad; --accent:#e0a040; --user:#263041; }
   @media (prefers-color-scheme: light) {
@@ -43,7 +43,7 @@
 </head>
 <body>
 <header>
-  <h1>DOOMSDAY AI</h1>
+  <h1>ALEXANDRIA DRIVE</h1>
   <span class="info" id="info">Loading...</span>
   <a href="/library/" target="_blank" rel="noopener">Open the library</a>
   <button type="button" id="clear">New chat</button>
@@ -176,7 +176,7 @@ async function ask(text) {
       }
     }
   } catch (e) {
-    body.appendChild(el("div", "error", "Lost contact with the AI. Is the Doomsday window still open? (" + e.message + ")"));
+    body.appendChild(el("div", "error", "Lost contact with the AI. Is the Alexandria Drive window still open? (" + e.message + ")"));
   }
   status.remove();
   if (sources.length) {
