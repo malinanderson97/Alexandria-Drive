@@ -33,6 +33,7 @@ type book struct {
 	Name     string
 	Title    string
 	Language string
+	Articles int
 }
 
 type hit struct {
@@ -88,6 +89,7 @@ func (l *library) load(ctx context.Context) error {
 			Name     string `xml:"name"`
 			Title    string `xml:"title"`
 			Language string `xml:"language"`
+			Articles int    `xml:"articleCount"`
 			Links    []struct {
 				Type string `xml:"type,attr"`
 				Href string `xml:"href,attr"`
@@ -107,7 +109,7 @@ func (l *library) load(ctx context.Context) error {
 			}
 		}
 		if name != "" {
-			books = append(books, book{Name: name, Title: e.Title, Language: e.Language})
+			books = append(books, book{Name: name, Title: e.Title, Language: e.Language, Articles: e.Articles})
 		}
 	}
 	if len(books) == 0 {
@@ -215,9 +217,7 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 		} else if len(terms) > 1 && strings.Contains(title, strings.ToLower(phrase)) {
 			h.Score += 3 // the title has the key phrase, e.g. "Concentrated solar still"
 		}
-		if isCore(h.Book) {
-			h.Score += 1
-		}
+
 		// Index and navigation pages ("Category:...", "Portal:...") make poor sources.
 		if i := strings.Index(h.Title, ":"); i > 0 && i < 12 && !strings.Contains(h.Title[:i], " ") {
 			h.Score = -1
@@ -509,8 +509,16 @@ func prioritise(books []book) []book {
 		}
 		return 3
 	}
+	// Within the same rank, smaller books first: they answer fastest, and focused books (a Q&A
+	// site on one subject) are often the best source, so they shouldn't wait behind big ones.
 	out := append([]book(nil), books...)
-	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
+	sort.SliceStable(out, func(i, j int) bool {
+		ri, rj := rank(out[i]), rank(out[j])
+		if ri != rj {
+			return ri < rj
+		}
+		return out[i].Articles < out[j].Articles
+	})
 	return out
 }
 

@@ -43,6 +43,17 @@ fetch() { curl -fsSL -A "$UA" --retry 5 --retry-delay 10 "$@"; }
 # Manifest rows without comments and header. Empty fields become "-" so "read" keeps the columns.
 rows() { grep -v '^#' "$1" | tail -n +2 | awk -F'\t' -v OFS='\t' '{ for (i = 1; i <= NF; i++) if ($i == "") $i = "-"; print }'; }
 in_kit() { case ",$1," in *",$KIT,"*) return 0 ;; esac; return 1; }
+# True if a finished copy of this archive is already in kiwix/zim. Matches by catalog name and
+# by the file name in the download link (they differ for a few, e.g. gardenology.org_en_all).
+have_zim() { # have_zim name flavour url
+  local p f
+  for p in "${1}_${2:+${2}_}" "$(basename "${3%.meta4}" | sed -E 's/_[0-9]{4}-[0-9]{2}[a-z]?\.zim$/_/')"; do
+    for f in "$ZIM"/"$p"*.zim; do
+      [ -f "$f" ] && [ ! -f "$f.part" ] && return 0
+    done
+  done
+  return 1
+}
 
 if [ -z "$KIT" ] && [ -f "$ROOT/kit/kit.conf" ]; then KIT="$(sed -n 's/^KIT=//p' "$ROOT/kit/kit.conf" | tr -d '\r ')"; fi
 case "$KIT" in pocket|handheld|base|everything) ;; *) KIT=handheld ;; esac
@@ -79,8 +90,7 @@ if [ -n "$LIB_ROWS" ]; then
   while IFS=$'\t' read -r name flavour title section size kits url; do
     [ "$flavour" = - ] && flavour=""
     lib_bytes=$((lib_bytes + size))
-    pat="${name}_${flavour:+${flavour}_}"
-    if ! ls "$ZIM"/"$pat"*.zim >/dev/null 2>&1 || ls "$ZIM"/"$pat"*.zim.part >/dev/null 2>&1; then todo=$((todo + size)); fi
+    have_zim "$name" "$flavour" "$url" || todo=$((todo + size))
   done <<< "$LIB_ROWS"
 fi
 if [ -n "$MODEL_ROWS" ]; then
@@ -237,6 +247,7 @@ if [ -n "$LIB_ROWS" ]; then
   catalog="$(fetch "$CATALOG" 2>/dev/null | tr -d '\n' | sed 's/<entry>/\n<entry>/g')" || catalog=""
   while IFS=$'\t' read -r name flavour title section size kits fallback; do
     [ "$flavour" = - ] && flavour=""
+    have_zim "$name" "$flavour" "$fallback" && continue
     meta4="$(printf '%s\n' "$catalog" | grep -F "<name>$name</name>" | grep -F "<flavour>$flavour</flavour>" \
       | grep -o 'href="[^"]*\.zim\.meta4"' | head -1 | sed 's/^href="//; s/"$//')"
     [ -z "$meta4" ] && meta4="$fallback"
