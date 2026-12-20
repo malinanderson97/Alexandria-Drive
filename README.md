@@ -1,4 +1,4 @@
-# Doomsday: a free, offline, searchable giga-library
+# Doomsday: a free, offline, searchable Mega-Library
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
