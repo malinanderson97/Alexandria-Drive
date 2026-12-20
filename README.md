@@ -1,4 +1,4 @@
-# Doomsday: the free, offline, searchable library
+# Doomsday: a free, offline, searchable library
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
