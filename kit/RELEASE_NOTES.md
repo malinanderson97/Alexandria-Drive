@@ -1,4 +1,4 @@
-**Quick AI answers from your own offline survival library:** ask a question and a local AI searches a library of survival, medical, repair and general knowledge and answers from it, with numbered sources you can open. Everything runs on your own computer with no internet once installed. Website: https://malinanderson97.github.io/Doomsday/
+**The free, offline, searchable library.** The whole of Wikipedia, medical guides, a full survival guide and more, compressed and saved forever, even at pocket size (the larger kits also include Wikipedia's images). A suite of fully local AI agents, including abliterated models, searches it for you, so the AI won't hold back potentially life-saving information. If the internet goes down, you'll still have all the information you could possibly need. Website: https://malinanderson97.github.io/Doomsday/
 
 Pick the kit that fits your drive, unzip it onto the drive, and run the installer inside (`Install-Doomsday.cmd` on Windows, `Install-Doomsday.command` on Mac, `./install.sh` on Linux). The zip is tiny; the installer downloads everything from the original publishers (Kiwix and Hugging Face) and checks every file.
 
