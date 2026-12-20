@@ -148,9 +148,15 @@ if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Pat
     Say "  Getting llama.cpp (runs the AI models)..."
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
     try {
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" -Headers @{ "User-Agent" = "doomsday-kit" }
-        $asset = $rel.assets | Where-Object { $_.name -match "bin-win-cpu-$arch\.zip$" } | Select-Object -First 1
-        if (-not $asset) { throw "no Windows CPU build in release $($rel.tag_name)" }
+        # The newest release doesn't always have every build yet, so take the newest one that does.
+        $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20" -Headers @{ "User-Agent" = "doomsday-kit" }
+        $rel = $null; $asset = $null
+        foreach ($r in $releases) {
+            if ($r.draft -or $r.prerelease) { continue }
+            $a = $r.assets | Where-Object { $_.name -match "bin-win-cpu-$arch\.zip$" } | Select-Object -First 1
+            if ($a) { $rel = $r; $asset = $a; break }
+        }
+        if (-not $asset) { throw "no Windows CPU build in the last 20 releases" }
         Get-Zip $asset.browser_download_url (Join-Path $Apps "llama.cpp")
         Set-Content -Path (Join-Path $Apps "llama.cpp\VERSION.txt") -Value "$($rel.tag_name) $($asset.name)"
     } catch {

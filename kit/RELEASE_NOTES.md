@@ -1,4 +1,4 @@
-**A free, offline, searchable Mega-Library.** The whole of Wikipedia, medical guides, a full survival guide and more, compressed and saved forever, even at pocket size (the larger kits also include Wikipedia's images). A suite of fully local AI agents, including abliterated models, searches it for you, so the AI won't hold back potentially life-saving information. If the internet goes down, you'll still have all the information you could possibly need. Website: https://malinanderson97.github.io/Doomsday/
+**A free, offline, searchable mega-library.** Built for an internet blackout: all the knowledge you'd need to survive and rebuild, saved on your own drive. The whole of Wikipedia, medical guides, a full survival guide and much more, compressed by Kiwix, with AI assistants that run entirely on your own computer and search it for you (including abliterated models). Free to download, so make a few copies. Website: https://malinanderson97.github.io/Doomsday/
 
 Pick the kit that fits your drive, unzip it onto the drive, and run the installer inside (`Install-Doomsday.cmd` on Windows, `Install-Doomsday.command` on Mac, `./install.sh` on Linux). The zip is tiny; the installer downloads everything from the original publishers (Kiwix and Hugging Face) and checks every file.
 
@@ -9,6 +9,6 @@ Pick the kit that fits your drive, unzip it onto the drive, and run the installe
 | **Base station** | A home computer with a big external drive | Much bigger library with pictures, field manuals, textbooks, prepping videos and a Europe map, plus all 9 AI models | ~343 GB | 512 GB |
 | **Everything** | A complete copy to keep or share | All of the above plus every English Project Gutenberg book, Khan Academy lessons and a world map | ~821 GB | 1 TB |
 
-New in this release: `start-ai-chat` now searches the library on your drive before the AI answers. If you already installed a kit, run the installer again to add library search; it only downloads the small search program.
+New in this release: `start-ai-chat` searches the library on your drive before the AI answers. Library search is now much faster on spinning hard drives, a damaged or unreadable archive no longer stops the library loading, and the installer again finds the newest llama.cpp build. If you already installed a kit, run the installer again to add library search; it only downloads the small search program.
 
 Every kit includes the free Kiwix reader app for Windows, Mac, Linux and Android. AI models make mistakes: check important answers against the library. The "heretic" models have their refusals removed; use the normal models first. Free to use and share, with no warranty.
