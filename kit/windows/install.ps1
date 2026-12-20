@@ -74,7 +74,7 @@ if (-not $KitNames.ContainsKey($Kit)) { $Kit = "handheld" }
 
 Clear-Host
 Say ""
-Say "  DOOMSDAY OFFLINE SURVIVAL KIT  -  $($KitNames[$Kit]) kit" Yellow
+Say "  ALEXANDRIA DRIVE: OFFLINE MEGA-LIBRARY  -  $($KitNames[$Kit]) kit" Yellow
 Say "  Installs into: $Root"
 Say ""
 

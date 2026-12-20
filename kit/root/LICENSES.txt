@@ -1,6 +1,6 @@
 LICENCES AND NOTICES
 ====================
-The Doomsday kit scripts (installer and launchers) are released under the MIT licence (see the end
+The Alexandria Drive kit scripts (the "Doomsday" project) (installer and launchers) are released under the MIT licence (see the end
 of this file). The kit does not contain any of the archives, models or programs below: it downloads
 each one from its original publisher, and each stays under its own licence.
 
@@ -41,7 +41,7 @@ Each archive keeps the licence of its source website. The main ones:
  Prepper video channels, other collections                  copyright of their creators, published by Kiwix
 Archives marked non-commercial must not be sold. See https://library.kiwix.org for details of each.
 
-MIT LICENCE (Doomsday kit scripts)
+MIT LICENCE (Alexandria Drive kit scripts)
 ----------------------------------
 Copyright (c) 2026 Malin Anderson
 

@@ -49,7 +49,7 @@ case "$KIT" in pocket|handheld|base|everything) ;; *) KIT=handheld ;; esac
 
 OS="$(uname -s)"; ARCH="$(uname -m)"
 say ""
-say "  DOOMSDAY OFFLINE SURVIVAL KIT  -  $KIT kit"
+say "  ALEXANDRIA DRIVE: OFFLINE MEGA-LIBRARY  -  $KIT kit"
 say "  Installs into: $ROOT"
 say ""
 

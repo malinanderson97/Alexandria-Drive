@@ -1,5 +1,5 @@
-DOOMSDAY OFFLINE SURVIVAL KIT
-=============================
+ALEXANDRIA DRIVE: A FREE, OFFLINE, SEARCHABLE MEGA-LIBRARY
+==========================================================
 Quick AI answers from your own offline library of survival, medical, repair and general knowledge
 (Kiwix). Ask a question and a local AI searches the library and answers from it, all on your own
 computer with no internet once installed.
