@@ -60,6 +60,18 @@ function Get-Zip($url, $dest) {
     Expand-Archive -LiteralPath $tmp -DestinationPath $dest -Force
     Remove-Item -LiteralPath $tmp -Force
 }
+# True if a finished copy of this archive is already in kiwix\zim. Matches by catalog name and
+# by the file name in the download link (they differ for a few, e.g. gardenology.org_en_all).
+function Has-Zim($z) {
+    $prefixes = @("$($z.name)_$(if ($z.flavour) { "$($z.flavour)_" })")
+    if ($z.fallback_url) { $prefixes += (($z.fallback_url -split "/")[-1] -replace '_\d{4}-\d{2}[a-z]?\.zim(\.meta4)?$', '_') }
+    foreach ($p in $prefixes) {
+        $have = Get-ChildItem -LiteralPath $Zim -Filter "$p*.zim" -ErrorAction SilentlyContinue |
+            Where-Object { -not (Test-Path ($_.FullName + ".aria2")) }
+        if ($have) { return $true }
+    }
+    return $false
+}
 function Is-Done($path, $size) {
     (Test-Path -LiteralPath $path) -and -not (Test-Path -LiteralPath "$path.aria2") -and
         ((Get-Item -LiteralPath $path).Length -eq [int64]$size)
@@ -102,11 +114,7 @@ $libBytes = ($libList | Measure-Object -Property size_bytes -Sum).Sum
 $modelBytes = ($modelList | Measure-Object -Property size_bytes -Sum).Sum
 $todo = 0
 foreach ($m in $modelList) { if (-not (Is-Done (Join-Path $Models "$($m.folder)\$($m.file)") $m.size_bytes)) { $todo += [int64]$m.size_bytes } }
-foreach ($z in $libList) {
-    $have = Get-ChildItem -LiteralPath $Zim -Filter "$($z.name)_$(if ($z.flavour) { "$($z.flavour)_" })*.zim" -ErrorAction SilentlyContinue |
-        Where-Object { -not (Test-Path ($_.FullName + ".aria2")) }
-    if (-not $have) { $todo += [int64]$z.size_bytes }
-}
+foreach ($z in $libList) { if (-not (Has-Zim $z)) { $todo += [int64]$z.size_bytes } }
 if ($wantLib -and -not (Test-Path (Join-Path $Apps "kiwix-reader\android"))) { $todo += $ReaderBytes }
 $drive = (Get-Item -LiteralPath $Root).PSDrive
 $free = (Get-PSDrive $drive.Name).Free
@@ -240,21 +248,27 @@ if ($wantLib) {
         }
     } catch { Say "  Catalog not reachable, using the links saved in the kit." DarkYellow }
 
+    # Only hand aria2 the archives that are missing: re-checking finished ones against their
+    # checksums means reading every byte again, which takes hours for the big ones.
     $list = @()
     foreach ($z in $libList) {
+        if (Has-Zim $z) { continue }
         $u = $latest["$($z.name)|$($z.flavour)"]
         if (-not $u) { $u = $z.fallback_url }
         $list += $u
     }
     $listFile = Join-Path $Logs "library-download-list.txt"
+    if (-not $list) { Say "  Every library archive is already here." Green }
+    else {
     Set-Content -Path $listFile -Value $list -Encoding ASCII
-    Say "  Downloading the library ($($libList.Count) archives). This can take hours or days; you can close"
+    Say "  Downloading the library ($($list.Count) archives). This can take hours or days; you can close"
     Say "  this window at any time and run the installer again to carry on."
     & $aria2 --input-file="$listFile" --dir="$Zim" --follow-metalink=mem --continue=true `
         --auto-file-renaming=false --allow-overwrite=false --max-concurrent-downloads=3 --split=4 `
         --max-connection-per-server=2 --file-allocation=trunc --max-tries=0 --retry-wait=30 `
         --summary-interval=60 --console-log-level=warn --log="$Logs\library-download.log" --log-level=notice
     if ($LASTEXITCODE -ne 0) { Say "  Some library downloads did not finish (aria2 exit $LASTEXITCODE). Run the installer again to retry." Red }
+    }
 }
 
 # ---------- models ----------
