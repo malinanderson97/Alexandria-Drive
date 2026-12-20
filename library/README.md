@@ -8,14 +8,14 @@ The full list, with sizes, the reason for each pick and direct download links, i
 
 | Setup | Library size | Storage to buy |
 |---|---|---|
-| Bare minimum: core set with Wikipedia "mini" | ~47 GB | 64 GB (tight) |
-| Handheld: core set, Wikipedia text only | ~85 GB | 256 GB |
-| Base station: core + extended, Wikipedia with images | ~267 GB | 512 GB |
+| Bare minimum: core set with Wikipedia "mini" | ~48 GB | 64 GB (tight) |
+| Handheld: core set, Wikipedia text only | ~86 GB | 256 GB |
+| Base station: core + extended, Wikipedia with images | ~277 GB | 512 GB |
 | Everything: adds all of Project Gutenberg, Khan Academy and world maps | ~690 GB | 1 TB |
 
 Each recommendation leaves room for the local AI models (roughly 3 to 20 GB) and for downloading an updated archive before deleting the old one.
 
-## Core set (~85 GB)
+## Core set (~86 GB)
 
 - **Encyclopedia:** Wikipedia (text only, 52.7 GB), Wikibooks
 - **Medical:** WikiMed, MDWiki, Quick Guides for Medicine, military field medicine (FAS), emergency medicine books, NHS medicines A to Z, WikiVet, Medical Sciences Q&A, Medicine LibreTexts

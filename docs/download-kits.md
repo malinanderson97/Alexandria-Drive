@@ -26,10 +26,10 @@ The free kits are small zips (about 20 KB each) that contain the installer, the 
 
 | Kit | Library | Models (abliterated ones optional) |
 |---|---|---|
-| pocket | core set, Wikipedia "mini" instead of text-only (47 GB) | Gemma 4 E2B, E4B heretic (~58 GB total) |
-| handheld | core set (85 GB) | Gemma 4 E4B, E2B, E4B heretic |
-| base | core + extended, Wikipedia with pictures (267 GB) | all 9 models |
-| everything | exactly what is on the Doomsday drive (744 GB) | all 9 models |
+| pocket | core set, Wikipedia "mini" instead of text-only (48 GB) | Gemma 4 E2B, E4B heretic (~59 GB total) |
+| handheld | core set (86 GB) | Gemma 4 E4B, E2B, E4B heretic |
+| base | core + extended, Wikipedia with pictures (277 GB) | all 9 models |
+| everything | exactly what is on the Doomsday drive (753 GB) | all 9 models |
 
 Every kit also downloads the Kiwix reader apps (Kiwix Desktop for Windows and Linux, Kiwix for macOS, Kiwix for Android; ~0.4 GB) into `apps/kiwix-reader/`, plus `kiwix-serve` for the computer it's installed on. The heretic (abliterated) models are included by default; `--no-refusals no` / `-NoRefusals no` leaves them out.
 

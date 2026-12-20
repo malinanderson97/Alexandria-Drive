@@ -39,11 +39,11 @@ THE KITS
 --------
  Every kit includes the Kiwix reader apps (0.4 GB).
  Kit            Library                                            AI models                       Total     Drive
- Pocket         Core set with a small Wikipedia (47 GB)            Gemma 4 E2B, E4B heretic        ~58 GB    64 GB
- Handheld       Core set, all of Wikipedia text-only (85 GB)       Gemma 4 E4B, E2B, E4B heretic   ~102 GB   128 GB+
- Base station   Core + extended, Wikipedia with pictures (267 GB)  All 9 models                    ~343 GB   512 GB
- Everything     Adds all of Project Gutenberg, Khan Academy and    All 9 models                    ~821 GB   1 TB
-                the world map (744 GB)
+ Pocket         Core set with a small Wikipedia (48 GB)            Gemma 4 E2B, E4B heretic        ~59 GB    64 GB
+ Handheld       Core set, all of Wikipedia text-only (86 GB)       Gemma 4 E4B, E2B, E4B heretic   ~103 GB   128 GB+
+ Base station   Core + extended, Wikipedia with pictures (277 GB)  All 9 models                    ~353 GB   512 GB
+ Everything     Adds all of Project Gutenberg, Khan Academy and    All 9 models                    ~830 GB   1 TB
+                the world map (753 GB)
  The installer is the same in every kit; you can switch kit with  --kit pocket|handheld|base|everything
 
 AI MODELS

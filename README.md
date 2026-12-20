@@ -1,6 +1,6 @@
 # Alexandria Drive: a free, offline, searchable mega-library
 
-**Website and downloads: https://malinanderson97.github.io/Doomsday/**
+**Website and downloads: https://malinanderson97.github.io/Alexandria-Drive/**
 
 Built for an internet blackout: all the knowledge you'd need to survive and rebuild, saved on your own drive.
 
@@ -25,10 +25,10 @@ Pick the kit that fits your drive. Each download is a small zip with an installe
 
 | Kit | Best for | What you get | Size | Drive |
 |---|---|---|---|---|
-| [**Pocket**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-pocket-kit.zip) | A USB stick for a grab bag or glovebox | The essential survival and medical library with a compact Wikipedia, plus two small AI models that run on almost any laptop | ~58 GB | 64 GB |
-| [**Handheld**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-handheld-kit.zip) | A laptop, or a small low-power computer such as a Raspberry Pi | The same essential library with all of Wikipedia (text only), plus the recommended AI model and its smaller backup | ~102 GB | 128 GB or more |
-| [**Base station**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-base-kit.zip) | A home computer with a big external drive | Much bigger library: Wikipedia with pictures, military field manuals and medical textbooks, science and engineering textbooks, classic books on farming and medicine, prepping videos and a Europe map, plus all 9 AI models (the largest needs 24 GB of RAM) | ~343 GB | 512 GB |
-| [**Everything**](https://github.com/malinanderson97/Doomsday/releases/latest/download/doomsday-everything-kit.zip) | Keeping a complete copy, or sharing with a community | All of the above, plus every English book in Project Gutenberg (tens of thousands), Khan Academy's video lessons and a map of the whole world | ~821 GB | 1 TB |
+| [**Pocket**](https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download/doomsday-pocket-kit.zip) | A USB stick for a grab bag or glovebox | The essential survival and medical library with a compact Wikipedia, plus two small AI models that run on almost any laptop | ~59 GB | 64 GB |
+| [**Handheld**](https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download/doomsday-handheld-kit.zip) | A laptop, or a small low-power computer such as a Raspberry Pi | The same essential library with all of Wikipedia (text only), plus the recommended AI model and its smaller backup | ~103 GB | 128 GB or more |
+| [**Base station**](https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download/doomsday-base-kit.zip) | A home computer with a big external drive | Much bigger library: Wikipedia with pictures, military field manuals and medical textbooks, science and engineering textbooks, classic books on farming and medicine, prepping videos and a Europe map, plus all 9 AI models (the largest needs 24 GB of RAM) | ~353 GB | 512 GB |
+| [**Everything**](https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download/doomsday-everything-kit.zip) | Keeping a complete copy, or sharing with a community | All of the above, plus every English book in Project Gutenberg (tens of thousands), Khan Academy's video lessons and a map of the whole world | ~830 GB | 1 TB |
 
 **How to install**
 
