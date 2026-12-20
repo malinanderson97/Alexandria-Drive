@@ -1,8 +1,12 @@
-# Doomsday: all of Wikipedia on your own drive, with an AI that gives you quick answers from it
+# Doomsday: the free, offline, searchable library
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
-Every article in English Wikipedia, plus a library of survival, medical, repair and how-to guides, on your own drive. Ask a question and an AI running on your own computer searches it all, then gives you a quick answer with numbered links to the articles it used. Everything lives on your own drive and needs no internet connection once it's installed, so it still works if the internet, the power grid or the phone network goes down.
+The whole of Wikipedia, medical guides, a full survival guide and more, compressed and saved forever, even at pocket size. (The larger kits also include Wikipedia's images.)
+
+To make it easy to search, the kit comes with a suite of fully local AI agents, including abliterated models, so in an end-of-the-world situation the AI won't hold back potentially life-saving information from you.
+
+If the internet goes down, you'll still have all the information you could possibly need. [Download it for free.](#download-free)
 
 **What's in it**
 
