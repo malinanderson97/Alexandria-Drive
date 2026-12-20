@@ -198,7 +198,7 @@ fi
 
 # The library bridge lets the AI search the Kiwix library on this drive before it answers.
 # One zip holds the builds for Windows, Mac and Linux, so the drive works on any of them.
-BRIDGE_REL="https://github.com/malinanderson97/Doomsday/releases/latest/download"
+BRIDGE_REL="https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download"
 if [ "$WANT_AI" = 1 ] && [ "$WANT_LIB" = 1 ] && [ ! -f "$APPS/doomsday-bridge/doomsday-bridge-linux-amd64" ]; then
   say "  Getting the library search bridge (lets the AI search the library)..."
   tmp="$(mktemp -d)"

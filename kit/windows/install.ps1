@@ -24,7 +24,7 @@ $Logs = Join-Path $Root "logs"
 
 $Aria2Url = "https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip"
 $KiwixRelease = "https://download.kiwix.org/release"
-$BridgeRelease = "https://github.com/malinanderson97/Doomsday/releases/latest/download"
+$BridgeRelease = "https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download"
 # Kiwix reader apps for every platform, kept on the drive so it can be read on any computer or phone.
 $Readers = @(
     @{ Dir = "windows"; Url = "$KiwixRelease/kiwix-desktop/kiwix-desktop_windows_x64.zip"; Unzip = $true },
