@@ -1,8 +1,8 @@
-# Doomsday: quick AI answers from your own offline survival library
+# Doomsday: all of Wikipedia on your own drive, with an AI that gives you quick answers from it
 
 **Website and downloads: https://malinanderson97.github.io/Doomsday/**
 
-Ask a question and an AI running on your own computer searches a library of survival, medical, repair and general knowledge, then gives you a quick answer with numbered links to the articles it used. Everything lives on your own drive and needs no internet connection once it's installed, so it still works if the internet, the power grid or the phone network goes down.
+Every article in English Wikipedia, plus a library of survival, medical, repair and how-to guides, on your own drive. Ask a question and an AI running on your own computer searches it all, then gives you a quick answer with numbered links to the articles it used. Everything lives on your own drive and needs no internet connection once it's installed, so it still works if the internet, the power grid or the phone network goes down.
 
 **What's in it**
 
