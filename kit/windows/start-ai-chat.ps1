@@ -35,8 +35,26 @@ if (-not $c) { $c = "1" }
 $m = $installed[[int]$c - 1]
 if (-not $m) { Write-Host "  Not a valid choice."; Read-Host; exit 1 }
 
+# With the library bridge, the AI searches the Kiwix library on this drive before it answers.
+$bridgeArch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
+$bridge = Join-Path $Root "apps\doomsday-bridge\doomsday-bridge-windows-$bridgeArch.exe"
+if (-not (Test-Path -LiteralPath $bridge)) { $bridge = Join-Path $Root "apps\doomsday-bridge\doomsday-bridge-windows-amd64.exe" }
+if (Test-Path -LiteralPath $bridge) {
+    Write-Host ""
+    Write-Host "  Loading $($m.Label) and your library. This can take a minute or two from a USB drive."
+    Write-Host "  Your browser opens by itself at http://127.0.0.1:8080 when it's ready."
+    Write-Host "  Close this window to stop the AI."
+    Write-Host ""
+    $bArgs = @("--root", $Root, "--model", $m.Path, "--label", $m.Label)
+    if ($m.Proj -and (Test-Path -LiteralPath $m.Proj)) { $bArgs += @("--mmproj", $m.Proj) }
+    & $bridge @bArgs
+    exit $LASTEXITCODE
+}
+
+# No bridge yet (run Install-Doomsday.cmd again to get it): plain chat without library search.
 Write-Host ""
 Write-Host "  Loading $($m.Label). This can take a minute or two from a USB drive."
+Write-Host "  (Library search is not installed. Run Install-Doomsday.cmd again to add it.)"
 Write-Host "  Your browser opens by itself at http://127.0.0.1:8080 when it's ready."
 Write-Host "  Close this window to stop the AI."
 Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile", "-Command",

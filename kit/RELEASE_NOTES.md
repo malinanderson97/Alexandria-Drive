@@ -1,4 +1,4 @@
-**A free offline survival kit:** a library of survival, medical, repair and general knowledge, plus AI assistants you can ask questions, all running on your own computer with no internet once installed. Website: https://malinanderson97.github.io/Doomsday/
+**Quick AI answers from your own offline survival library:** ask a question and a local AI searches a library of survival, medical, repair and general knowledge and answers from it, with numbered sources you can open. Everything runs on your own computer with no internet once installed. Website: https://malinanderson97.github.io/Doomsday/
 
 Pick the kit that fits your drive, unzip it onto the drive, and run the installer inside (`Install-Doomsday.cmd` on Windows, `Install-Doomsday.command` on Mac, `./install.sh` on Linux). The zip is tiny; the installer downloads everything from the original publishers (Kiwix and Hugging Face) and checks every file.
 
@@ -8,5 +8,7 @@ Pick the kit that fits your drive, unzip it onto the drive, and run the installe
 | **Handheld** | A laptop or small low-power computer | Essential library with all of Wikipedia (text only), plus the recommended AI model and a smaller backup | ~102 GB | 128 GB+ |
 | **Base station** | A home computer with a big external drive | Much bigger library with pictures, field manuals, textbooks, prepping videos and a Europe map, plus all 9 AI models | ~343 GB | 512 GB |
 | **Everything** | A complete copy to keep or share | All of the above plus every English Project Gutenberg book, Khan Academy lessons and a world map | ~821 GB | 1 TB |
+
+New in this release: `start-ai-chat` now searches the library on your drive before the AI answers. If you already installed a kit, run the installer again to add library search; it only downloads the small search program.
 
 Every kit includes the free Kiwix reader app for Windows, Mac, Linux and Android. AI models make mistakes: check important answers against the library. The "heretic" models have their refusals removed; use the normal models first. Free to use and share, with no warranty.

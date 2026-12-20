@@ -24,6 +24,7 @@ $Logs = Join-Path $Root "logs"
 
 $Aria2Url = "https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip"
 $KiwixRelease = "https://download.kiwix.org/release"
+$BridgeRelease = "https://github.com/malinanderson97/Doomsday/releases/latest/download"
 # Kiwix reader apps for every platform, kept on the drive so it can be read on any computer or phone.
 $Readers = @(
     @{ Dir = "windows"; Url = "$KiwixRelease/kiwix-desktop/kiwix-desktop_windows_x64.zip"; Unzip = $true },
@@ -175,6 +176,26 @@ if ($wantLib -and -not (Get-ChildItem -Recurse -Filter kiwix-serve.exe (Join-Pat
     }
     if (-not $ok) {
         Say "  Could not get kiwix-serve. You can still read the library with the Kiwix reader app." Red
+    }
+}
+
+# The library bridge lets the AI search the Kiwix library on this drive before it answers.
+# One zip holds the builds for Windows, Mac and Linux, so the drive works on any of them.
+$BridgeDir = Join-Path $Apps "doomsday-bridge"
+if ($wantAi -and $wantLib -and -not (Test-Path -LiteralPath (Join-Path $BridgeDir "doomsday-bridge-windows-amd64.exe"))) {
+    Say "  Getting the library search bridge (lets the AI search the library)..."
+    try {
+        $tmp = Join-Path $env:TEMP ("doomsday-bridge-" + [guid]::NewGuid() + ".zip")
+        Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+        $want = ((Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip.sha256" -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }).Content -split "\s+")[0].ToLower()
+        $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
+        if ($want -ne $got) { throw "checksum does not match" }
+        New-Item -ItemType Directory -Force -Path $BridgeDir | Out-Null
+        Expand-Archive -LiteralPath $tmp -DestinationPath $BridgeDir -Force
+        Remove-Item -LiteralPath $tmp -Force
+    } catch {
+        Say "  Could not get the library search bridge: $_" Red
+        Say "  The AI chat still works, it just won't search the library. Run the installer again later." Red
     }
 }
 

@@ -1,7 +1,7 @@
 name: Release kits
 
 # Push a tag like v1.0 (or run this by hand from the Actions tab) to build the four kit zips
-# and publish them as a GitHub Release. Download links stay the same for every release:
+# and the library search bridge, and publish them as a GitHub Release. Download links stay the same for every release:
 # https://github.com/<owner>/<repo>/releases/latest/download/doomsday-<kit>-kit.zip
 on:
   push:
@@ -23,10 +23,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
       - name: Check scripts
         run: |
           for f in kit/unix/*.sh; do bash -n "$f"; done
           python3 -c "import pathlib,sys; bad=[p for p in pathlib.Path('kit').rglob('*') if p.is_file() and any(b > 127 for b in p.read_bytes())]; print(bad); sys.exit(1 if bad else 0)"
+      - name: Test and build the library search bridge
+        run: |
+          (cd bridge && go vet ./... && go test ./...)
+          bash tools/build_bridge.sh "${{ github.event.inputs.tag || github.ref_name }}"
       - name: Build kit zips
         run: python3 tools/build_kits.py "${{ github.event.inputs.tag || github.ref_name }}"
       - name: Publish release
@@ -34,4 +41,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          gh release create "$TAG" dist/*.zip --title "Doomsday kit $TAG" --notes-file kit/RELEASE_NOTES.md
+          gh release create "$TAG" dist/*.zip dist/doomsday-bridge.zip.sha256 --title "Doomsday kit $TAG" --notes-file kit/RELEASE_NOTES.md

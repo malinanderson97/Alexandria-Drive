@@ -33,8 +33,29 @@ e="${LIST[$((c - 1))]}"
 [ -z "$e" ] && { echo "  Not a valid choice."; exit 1; }
 IFS='|' read -r label ram path proj <<< "$e"
 
+# With the library bridge, the AI searches the Kiwix library on this drive before it answers.
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) BR=darwin-arm64 ;; Darwin-*) BR=darwin-amd64 ;;
+  Linux-aarch64|Linux-arm64) BR=linux-arm64 ;; Linux-armv7l|Linux-armv6l) BR=linux-arm ;;
+  *) BR=linux-amd64 ;;
+esac
+BRIDGE="$ROOT/apps/doomsday-bridge/doomsday-bridge-$BR"
+if [ -f "$BRIDGE" ]; then
+  chmod +x "$BRIDGE" 2>/dev/null
+  [ "$(uname -s)" = Darwin ] && xattr -d com.apple.quarantine "$BRIDGE" 2>/dev/null
+  echo ""
+  echo "  Loading $label and your library. This can take a minute or two from a USB drive."
+  echo "  Your browser opens by itself at http://127.0.0.1:8080 when it's ready. Press Ctrl+C to stop."
+  echo ""
+  BARGS=(--root "$ROOT" --model "$path" --label "$label" --llama-server "$SERVER")
+  [ -n "$proj" ] && [ -f "$proj" ] && BARGS+=(--mmproj "$proj")
+  exec "$BRIDGE" "${BARGS[@]}"
+fi
+
+# No bridge yet (run ./install.sh again to get it): plain chat without library search.
 echo ""
 echo "  Loading $label. This can take a minute or two from a USB drive."
+echo "  (Library search is not installed. Run ./install.sh again to add it.)"
 echo "  Your browser opens by itself at http://127.0.0.1:8080 when it's ready. Press Ctrl+C to stop."
 ( for _ in $(seq 1 600); do
     if curl -fs http://127.0.0.1:8080/health >/dev/null 2>&1; then $OPEN http://127.0.0.1:8080 >/dev/null 2>&1; break; fi
