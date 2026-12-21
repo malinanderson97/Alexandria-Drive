@@ -27,6 +27,7 @@ type library struct {
 	parallel atomic.Int32  // books searched at once
 	budget   time.Duration // time limit for one search across all books
 	warm     atomic.Bool
+	busy     atomic.Int32 // questions being searched right now; the warm-up waits for them
 	mu       sync.RWMutex
 	books    []book
 }
@@ -155,6 +156,8 @@ func (l *library) search(ctx context.Context, terms []string, question string, m
 	if len(books) == 0 || len(terms) == 0 {
 		return nil
 	}
+	l.busy.Add(1)
+	defer l.busy.Add(-1)
 
 	// A few books at a time: on a spinning hard drive, searching dozens of books at once makes
 	// the disk jump around so much that everything slows to a crawl. Books that haven't answered
@@ -500,6 +503,10 @@ func (l *library) warmUp(ctx context.Context) {
 	books := append([]book(nil), l.books...)
 	l.mu.RUnlock()
 	for _, b := range books {
+		// A real question comes first: on a hard drive the warm-up reads would slow it down.
+		for l.busy.Load() > 0 && ctx.Err() == nil {
+			time.Sleep(200 * time.Millisecond)
+		}
 		if ctx.Err() != nil {
 			return
 		}
