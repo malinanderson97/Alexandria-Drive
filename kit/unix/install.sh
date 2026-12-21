@@ -59,6 +59,10 @@ if [ -z "$KIT" ] && [ -f "$ROOT/kit/kit.conf" ]; then KIT="$(sed -n 's/^KIT=//p'
 case "$KIT" in pocket|handheld|base|everything) ;; *) KIT=handheld ;; esac
 
 OS="$(uname -s)"; ARCH="$(uname -m)"
+# macOS marks everything unzipped from a download as "from the internet", and then refuses to
+# open the start-*.command shortcuts. Once you have allowed this installer, clear that mark for
+# the whole kit folder so the shortcuts open with a double-click.
+[ "$OS" = Darwin ] && xattr -dr com.apple.quarantine "$ROOT" 2>/dev/null
 say ""
 say "  ALEXANDRIA DRIVE: OFFLINE MEGA-LIBRARY  -  $KIT kit"
 say "  Installs into: $ROOT"
@@ -273,7 +277,9 @@ fails=0
 if [ -n "$LIB_ROWS" ]; then
   say ""
   say "  Looking up the newest version of each archive in the Kiwix catalog..."
-  catalog="$(fetch "$CATALOG" 2>/dev/null | tr -d '\n' | sed 's/<entry>/\n<entry>/g')" || catalog=""
+  # One catalog entry per line. (A literal newline in the sed replacement: macOS sed doesn't understand \n there.)
+  catalog="$(fetch "$CATALOG" 2>/dev/null | tr -d '\n' | sed 's/<entry>/\
+<entry>/g')" || catalog=""
   while IFS=$'\t' read -r name flavour title section size kits fallback; do
     [ "$flavour" = - ] && flavour=""
     have_zim "$name" "$flavour" "$fallback" && continue
@@ -295,12 +301,14 @@ if [ -n "$MODEL_ROWS" ]; then
   done <<< "$MODEL_ROWS"
 fi
 
-chmod +x "$ROOT"/*.sh "$ROOT"/kit/unix/*.sh 2>/dev/null
+chmod +x "$ROOT"/*.sh "$ROOT"/*.command "$ROOT"/kit/unix/*.sh 2>/dev/null
+[ "$OS" = Darwin ] && xattr -dr com.apple.quarantine "$ROOT" 2>/dev/null
 say ""
 if [ "$fails" -gt 0 ]; then say "  $fails downloads did not finish. Run the installer again to carry on."; else say "  Done."; fi
-[ "$WANT_AI" = 1 ] && say "  Chat with the AI:      ./start-ai-chat.sh"
+if [ "$OS" = Darwin ]; then X=command; else X=sh; fi
+[ "$WANT_AI" = 1 ] && say "  Chat with the AI:      start-ai-chat.$X"
 if [ "$WANT_LIB" = 1 ]; then
-  say "  Read the library:      ./start-kiwix-reader.sh (Kiwix app) or ./start-library.sh (in your browser)"
+  say "  Read the library:      start-kiwix-reader.$X (Kiwix app) or start-library.$X (in your browser)"
   say "  The Kiwix app for Windows, Mac, Linux and Android phones is in apps/kiwix-reader"
 fi
 say "  Everything works offline from now on."

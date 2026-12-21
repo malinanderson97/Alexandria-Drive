@@ -14,7 +14,12 @@ HOW TO INSTALL
    Keep everything inside the Doomsday folder together.
 2. Windows: double-click Install-Doomsday.cmd
    (If Windows says "Windows protected your PC", click "More info" then "Run anyway".)
-   macOS:   double-click Install-Doomsday.command (or right-click > Open the first time)
+   macOS:   macOS blocks downloaded files the first time ("could not verify..."). Either:
+            - open Terminal, type "bash " (with a space), drag Install-Doomsday.command into the
+              window and press Return, or
+            - click Done, then System Settings > Privacy & Security > Open Anyway > Open.
+            If asked whether Terminal may access a removable volume, click Allow. After that, the
+            .command shortcuts below open with a double-click.
    Linux:   open a terminal in this folder and run ./install.sh
 3. Choose Library and AI, Library only, or AI only. The installer shows the size, checks you have
    space, and starts. Big downloads can take hours or days: you can close it at any time and run
@@ -22,14 +27,14 @@ HOW TO INSTALL
 
 HOW TO USE (OFFLINE)
 --------------------
- Ask the AI:         Windows: start-ai-chat.cmd    macOS/Linux: ./start-ai-chat.sh
+ Ask the AI:         Windows: start-ai-chat.cmd    Mac: start-ai-chat.command    Linux: ./start-ai-chat.sh
                      Pick a model by number. The chat opens in your browser at http://127.0.0.1:8080
                      The AI searches the library on this drive, answers from the best articles and
                      lists them as numbered sources you can click to read. Untick "Search the
                      library" for a plain chat. Nothing goes online.
- Read the library:   Windows: start-kiwix-reader.cmd    macOS/Linux: ./start-kiwix-reader.sh
+ Read the library:   Windows: start-kiwix-reader.cmd    Mac: start-kiwix-reader.command    Linux: ./start-kiwix-reader.sh
                      Opens the Kiwix reader app. Use "Open file" and pick a book in kiwix\zim.
-                     Or: start-library.cmd / ./start-library.sh opens every book at once in your
+                     Or: start-library (.cmd / .command / .sh) opens every book at once in your
                      browser at http://127.0.0.1:8081
  Kiwix reader apps:  The installer puts the Kiwix app for Windows, Mac, Linux and Android on the
                      drive, in apps\kiwix-reader, so you can read the library on any computer, and

@@ -33,10 +33,14 @@ Pick the kit that fits your drive. Each download is a small zip with an installe
 **How to install**
 
 1. Download a kit and unzip it onto your USB drive or hard drive.
-2. Run the installer: **Windows** double-click `Install-Doomsday.cmd` (if Windows warns you, click "More info" then "Run anyway"). **Mac** double-click `Install-Doomsday.command`. **Linux** run `./install.sh`.
+2. Run the installer: **Windows** double-click `Install-Doomsday.cmd` (if Windows warns you, click "More info" then "Run anyway"). **Mac** see below. **Linux** run `./install.sh`.
 3. Leave it to download. Big kits can take hours or days; you can close it and run it again to carry on.
 
+**On a Mac:** macOS blocks files downloaded from the internet that aren't from the App Store, so double-clicking `Install-Doomsday.command` the first time says it "could not verify" it. Either open **Terminal**, type `bash` and a space, drag `Install-Doomsday.command` into the window and press Return; or click **Done**, go to **System Settings > Privacy & Security**, click **Open Anyway** next to the message about it, then **Open**. If asked whether Terminal may access a removable volume, click **Allow**. After the installer has run once, the `.command` shortcuts open with a normal double-click.
+
 **How to use it (no internet needed)**
+
+Double-click the shortcut for your computer: `.cmd` on Windows, `.command` on a Mac, `.sh` on Linux.
 
 - `start-kiwix-reader` opens the Kiwix app to read the library.
 - `start-library` opens the whole library in your web browser.
