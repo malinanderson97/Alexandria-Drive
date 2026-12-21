@@ -114,8 +114,12 @@ func main() {
 	// --- Kiwix library -------------------------------------------------------------------
 	kiwixBase := c.kiwixURL
 	var zims []string
+	var readTime time.Duration
 	if kiwixBase == "" {
 		zims = findZims(c)
+		// Check how fast the drive is before anything else starts reading from it (well under a
+		// second, even on a spinning hard drive).
+		readTime = probeSpeed(zims)
 		serve := c.kiwixServe
 		if serve == "" {
 			serve = findExe(filepath.Join(c.root, "apps", "kiwix-tools"), "kiwix-serve")
@@ -188,7 +192,24 @@ func main() {
 	}
 
 	lib := newLibrary(kiwixBase)
-	lib.parallel = max(1, c.searchParallel)
+	lib.parallel.Store(int32(max(1, c.searchParallel)))
+	parallelSet := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "search-parallel" {
+			parallelSet = true
+		}
+	})
+	// Fast drives (USB sticks, SSDs) search more books at once; spinning hard drives keep the
+	// gentle default so the disk doesn't thrash.
+	if !parallelSet && len(zims) >= 6 && readTime > 0 {
+		ms := float64(readTime.Microseconds()) / 1000
+		if readTime < 4*time.Millisecond {
+			lib.parallel.Store(8)
+			log.Printf("Fast drive (%.1f ms per read): searching 8 books at once", ms)
+		} else {
+			log.Printf("Slow drive, probably a spinning hard drive (%.1f ms per read): searching %d books at once", ms, lib.parallel.Load())
+		}
+	}
 	lib.budget = time.Duration(max(2, c.searchBudget)) * time.Second
 	ai := &llm{base: llamaBase}
 	srv := newServer(c, lib, ai)

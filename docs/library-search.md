@@ -29,4 +29,6 @@ doomsday-bridge --root <Doomsday folder> --model <model.gguf> [--mmproj <mmproj.
                 [--search-parallel 3] [--search-seconds 8]
 ```
 
+Drive speed is checked automatically at start-up, before anything else reads from the drive: 24 small reads at random places in the largest archive are timed (too far apart to come from the memory cache), and on a fast drive (USB stick or SSD, under 4 ms per read; a spinning hard drive takes 10 to 20 ms) 8 books are searched at once instead of 3. Spinning hard drives keep 3 so the disk doesn't thrash. Passing `--search-parallel` turns this off.
+
 `--help` lists every option. Archives that kiwix-serve can't open are skipped (`--skipInvalid`), so one damaged file doesn't stop the library. Logs from llama-server and kiwix-serve go to the system temp folder (`doomsday-llama-server.log`, `doomsday-kiwix-serve.log`).

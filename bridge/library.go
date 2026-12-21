@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"math/rand"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -22,9 +24,10 @@ import (
 type library struct {
 	base     string
 	client   *http.Client
-	parallel int           // books searched at once
+	parallel atomic.Int32  // books searched at once
 	budget   time.Duration // time limit for one search across all books
 	warm     atomic.Bool
+	busy     atomic.Int32 // questions being searched right now; the warm-up waits for them
 	mu       sync.RWMutex
 	books    []book
 }
@@ -47,7 +50,9 @@ type hit struct {
 }
 
 func newLibrary(base string) *library {
-	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, parallel: 3, budget: 8 * time.Second}
+	l := &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, budget: 8 * time.Second}
+	l.parallel.Store(3)
+	return l
 }
 
 func (l *library) available() bool {
@@ -151,6 +156,8 @@ func (l *library) search(ctx context.Context, terms []string, question string, m
 	if len(books) == 0 || len(terms) == 0 {
 		return nil
 	}
+	l.busy.Add(1)
+	defer l.busy.Add(-1)
 
 	// A few books at a time: on a spinning hard drive, searching dozens of books at once makes
 	// the disk jump around so much that everything slows to a crawl. Books that haven't answered
@@ -189,7 +196,7 @@ func (l *library) search(ctx context.Context, terms []string, question string, m
 		}
 	}
 	close(queue)
-	for w := 0; w < max(1, l.parallel); w++ {
+	for w := 0; w < max(1, int(l.parallel.Load())); w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -496,6 +503,10 @@ func (l *library) warmUp(ctx context.Context) {
 	books := append([]book(nil), l.books...)
 	l.mu.RUnlock()
 	for _, b := range books {
+		// A real question comes first: on a hard drive the warm-up reads would slow it down.
+		for l.busy.Load() > 0 && ctx.Err() == nil {
+			time.Sleep(200 * time.Millisecond)
+		}
 		if ctx.Err() != nil {
 			return
 		}
@@ -504,6 +515,41 @@ func (l *library) warmUp(ctx context.Context) {
 		cancel()
 	}
 	l.warm.Store(true)
+}
+
+// probeSpeed reads 4 KB at 24 random places in the largest archive and returns the middle time.
+// The archive is far bigger than any memory cache, so these are real reads from the drive: a
+// spinning hard drive has to move its head for each one (about 10 to 20 ms), while a USB stick
+// or SSD answers in about a millisecond or less.
+func probeSpeed(files []string) time.Duration {
+	var path string
+	var size int64
+	for _, f := range files {
+		if st, err := os.Stat(f); err == nil && st.Size() > size {
+			path, size = f, st.Size()
+		}
+	}
+	if size < 1<<30 {
+		return 0 // too small to get past the cache
+	}
+	fh, err := os.Open(path)
+	if err != nil {
+		return 0
+	}
+	defer fh.Close()
+	buf := make([]byte, 4096)
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+	var times []time.Duration
+	for i := 0; i < 24; i++ {
+		off := rng.Int63n(size-4096) &^ 4095
+		t := time.Now()
+		if _, err := fh.ReadAt(buf, off); err != nil {
+			return 0
+		}
+		times = append(times, time.Since(t))
+	}
+	sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
+	return times[len(times)/2]
 }
 
 // prioritise puts the broadest, most useful books first, so they are searched even if the time
