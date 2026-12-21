@@ -39,3 +39,31 @@ func TestTrimHistoryStartsWithUser(t *testing.T) {
 		t.Fatalf("bad history %v", out)
 	}
 }
+
+func TestFocusBooks(t *testing.T) {
+	books := []book{
+		{Name: "wikipedia_en_all_nopic", Title: "Wikipedia"},
+		{Name: "interpersonal.stackexchange.com_en_all_2025-10", Title: "Interpersonal Skills Q&A"},
+		{Name: "communitybuilding.stackexchange.com_en_all_2025-10", Title: "Community Building Q&A"},
+		{Name: "cooking.stackexchange.com_en_all_2025-10", Title: "Cooking Q&A"},
+		{Name: "usda-2015_en", Title: "USDA Guide to Home Canning"},
+	}
+	q := "How do I sort out an argument with my neighbour?"
+	words := subjectWords([]string{"neighbor", "dispute", "resolution"}, q)
+	got := focusBooks(books, words, 3)
+	if !got["interpersonal.stackexchange.com_en_all_2025-10"] {
+		t.Fatalf("interpersonal not picked: %v", got)
+	}
+	if got["cooking.stackexchange.com_en_all_2025-10"] || got["usda-2015_en"] {
+		t.Fatalf("unrelated book picked: %v", got)
+	}
+	if matchesAny(words, medicalStems) {
+		t.Fatalf("neighbour question counted as medical")
+	}
+	if !matchesAny(subjectWords([]string{"burn", "treatment"}, "how to treat a burn"), medicalStems) {
+		t.Fatalf("burn question not medical")
+	}
+	if len(focusBooks(books, subjectWords([]string{"bread"}, "how do I bake bread"), 3)) != 1 {
+		t.Fatalf("bread should pick only cooking")
+	}
+}
