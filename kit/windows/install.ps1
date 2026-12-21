@@ -200,7 +200,7 @@ if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Pat
             $rel = $null; $asset = $null
             foreach ($pat in @("bin-win-cpu-$arch\.zip$", "win.*cpu.*$arch.*\.zip$", "win.*$arch.*cpu.*\.zip$", "bin-win-$arch\.zip$")) {
                 foreach ($r in $releases) {
-                    if ($r.draft -or $r.prerelease) { continue }
+                    if ($r.draft) { continue }
                     $a = $r.assets | Where-Object { $_.name -match $pat -and $_.name -notmatch "cuda|cudart|hip|rocm|sycl|vulkan|opencl|kompute" } | Select-Object -First 1
                     if ($a) { $rel = $r; $asset = $a; break }
                 }
