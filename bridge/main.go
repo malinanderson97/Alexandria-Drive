@@ -114,8 +114,12 @@ func main() {
 	// --- Kiwix library -------------------------------------------------------------------
 	kiwixBase := c.kiwixURL
 	var zims []string
+	var readTime time.Duration
 	if kiwixBase == "" {
 		zims = findZims(c)
+		// Check how fast the drive is before anything else starts reading from it (well under a
+		// second, even on a spinning hard drive).
+		readTime = probeSpeed(zims)
 		serve := c.kiwixServe
 		if serve == "" {
 			serve = findExe(filepath.Join(c.root, "apps", "kiwix-tools"), "kiwix-serve")
@@ -195,6 +199,17 @@ func main() {
 			parallelSet = true
 		}
 	})
+	// Fast drives (USB sticks, SSDs) search more books at once; spinning hard drives keep the
+	// gentle default so the disk doesn't thrash.
+	if !parallelSet && len(zims) >= 6 && readTime > 0 {
+		ms := float64(readTime.Microseconds()) / 1000
+		if readTime < 4*time.Millisecond {
+			lib.parallel.Store(8)
+			log.Printf("Fast drive (%.1f ms per read): searching 8 books at once", ms)
+		} else {
+			log.Printf("Slow drive, probably a spinning hard drive (%.1f ms per read): searching %d books at once", ms, lib.parallel.Load())
+		}
+	}
 	lib.budget = time.Duration(max(2, c.searchBudget)) * time.Second
 	ai := &llm{base: llamaBase}
 	srv := newServer(c, lib, ai)
@@ -220,21 +235,6 @@ func main() {
 				t := time.Now()
 				lib.warmUp(ctx)
 				log.Printf("Library search index warmed up in %.0fs", time.Since(t).Seconds())
-				// Once the AI model has loaded (it reads from the same drive), check how fast the
-				// drive is. Fast drives (USB sticks, SSDs) search more books at once; spinning hard
-				// drives keep the gentle default so the disk doesn't thrash.
-				for !srv.ready.Load() && ctx.Err() == nil {
-					time.Sleep(time.Second)
-				}
-				if !parallelSet && len(lib.books) >= 6 {
-					ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
-					if d := probeSpeed(zims); d > 0 && d < 4*time.Millisecond {
-						lib.parallel.Store(8)
-						log.Printf("Fast drive (%.1f ms per read): searching 8 books at once", ms(d))
-					} else if d > 0 {
-						log.Printf("Slow drive, probably a spinning hard drive (%.1f ms per read): searching %d books at once", ms(d), lib.parallel.Load())
-					}
-				}
 			}
 		}
 	}()
