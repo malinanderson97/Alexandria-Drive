@@ -31,7 +31,12 @@ def get(url):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "dist"
     os.makedirs(out, exist_ok=True)
-    releases = [r for r in json.load(get(API)) if not r["draft"] and not r["prerelease"]]
+    data = json.load(get(API))
+    if not isinstance(data, list):
+        sys.exit(f"unexpected answer from GitHub: {str(data)[:300]}")
+    # llama.cpp marks its builds as pre-releases, so only drafts are skipped.
+    releases = [r for r in data if not r.get("draft")]
+    print(f"{len(data)} llama.cpp releases listed, {sum(1 for r in data if r.get('prerelease'))} marked pre-release")
     if releases:
         print("newest llama.cpp", releases[0]["tag_name"], "Windows assets:",
               [a["name"] for a in releases[0]["assets"] if "win" in a["name"]])
