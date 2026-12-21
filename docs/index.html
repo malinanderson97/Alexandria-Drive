@@ -104,11 +104,20 @@
   <h2>How to install</h2>
   <ol>
     <li>Download a kit and unzip it onto your USB drive or hard drive.</li>
-    <li>Run the installer. <b>Windows:</b> double-click <code>Install-Doomsday.cmd</code> (if Windows warns you, click "More info" then "Run anyway"). <b>Mac:</b> double-click <code>Install-Doomsday.command</code>. <b>Linux:</b> run <code>./install.sh</code>.</li>
+    <li>Run the installer. <b>Windows:</b> double-click <code>Install-Doomsday.cmd</code> (if Windows warns you, click "More info" then "Run anyway"). <b>Mac:</b> see below. <b>Linux:</b> run <code>./install.sh</code>.</li>
     <li>Leave it to download. The bigger kits can take hours or days. You can close it at any time and run it again to carry on.</li>
   </ol>
 
+  <h3 id="mac">On a Mac</h3>
+  <p>macOS blocks files downloaded from the internet that aren't from the App Store, so the first time you double-click <code>Install-Doomsday.command</code> it says it "could not verify" it. That's expected. Either way below works, and you only need to do it once:</p>
+  <ul>
+    <li><b>Easiest:</b> open <b>Terminal</b> (in Applications &gt; Utilities), type <code>bash</code> and a space, drag <code>Install-Doomsday.command</code> from the Doomsday folder into the Terminal window, and press Return.</li>
+    <li><b>Or:</b> click <b>Done</b> on the warning, open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down to the message about <code>Install-Doomsday.command</code>, click <b>Open Anyway</b>, then <b>Open</b>.</li>
+  </ul>
+  <p>If your Mac asks whether Terminal may access files on a removable volume, click <b>Allow</b>. Once the installer has run, the <code>.command</code> shortcuts (<code>start-ai-chat.command</code> and the others) open with a normal double-click.</p>
+
   <h2>How to use it, with no internet</h2>
+  <p>Double-click the shortcut for your computer: the <code>.cmd</code> files on Windows, the <code>.command</code> files on a Mac, or run the <code>.sh</code> files on Linux.</p>
   <ul>
     <li><code>start-kiwix-reader</code> opens the Kiwix app to read the library.</li>
     <li><code>start-library</code> opens the whole library in your web browser.</li>
