@@ -65,6 +65,8 @@
   </div>
 </form>
 <script>
+// An older kit's chat page may have left a service worker here; remove it.
+if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 "use strict";
 const list = document.getElementById("list");
 const logEl = document.getElementById("log");

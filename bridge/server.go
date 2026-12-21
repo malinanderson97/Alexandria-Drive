@@ -45,15 +45,25 @@ func newServer(c config, lib *library, ai *llm) *server {
 		w.Header().Set("Cache-Control", "no-store")
 		files.ServeHTTP(w, r)
 	})
-	// Without the bridge, the kit runs llama-server's own chat page on this same port, and the
-	// browser may keep that page in its cache. If it shows the old page, its requests land here:
-	// pass them on to llama-server so it still works, and tell the browser to drop its cache so
-	// the next reload shows the library chat.
+	// Older kits ran llama-server's own chat page on this same port. That page installs a
+	// service worker, so the browser keeps showing it from its own store even though the bridge
+	// is answering now. Two ways out, whichever the browser reaches first:
+	//  - its API requests still come here: pass them on to llama-server so the old page works,
+	//    and tell the browser to drop the cache and the service worker for this address;
+	//  - the browser checks for a newer service worker: give it one that removes itself and
+	//    reloads the page, which then comes from the bridge.
 	llamaProxy := newKiwixProxy(ai.base)
 	for _, p := range []string{"/props", "/v1/", "/slots", "/models", "/completion", "/tokenize", "/detokenize", "/apply-template"} {
 		s.mux.HandleFunc(p, func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Clear-Site-Data", `"cache"`)
+			w.Header().Set("Clear-Site-Data", `"cache", "storage"`)
 			llamaProxy.ServeHTTP(w, r)
+		})
+	}
+	for _, p := range []string{"/service-worker.js", "/sw.js"} {
+		s.mux.HandleFunc(p, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/javascript")
+			w.Header().Set("Cache-Control", "no-store")
+			w.Write([]byte(removeServiceWorker))
 		})
 	}
 	s.mux.HandleFunc("/api/status", s.status)
@@ -68,6 +78,18 @@ func newServer(c config, lib *library, ai *llm) *server {
 	s.mux.Handle("/library/", newKiwixProxy(lib.base))
 	return s
 }
+
+// removeServiceWorker replaces the old chat page's service worker with one that unregisters
+// itself and reloads every open tab.
+const removeServiceWorker = `self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    await self.registration.unregister();
+    for (const key of await caches.keys()) await caches.delete(key);
+    for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url);
+  })());
+});
+`
 
 func (s *server) setReady() { s.ready.Store(true) }
 
