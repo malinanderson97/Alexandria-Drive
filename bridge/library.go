@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"math/rand"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -508,27 +510,36 @@ func (l *library) warmUp(ctx context.Context) {
 	l.warm.Store(true)
 }
 
-// probeSpeed times one fresh search in each of up to 12 books, one at a time, and returns the
-// middle time. A spinning hard drive has to move its head for every read, so it takes about a
-// second or more per book; a USB stick or SSD answers in a small fraction of that.
-func (l *library) probeSpeed(ctx context.Context) time.Duration {
-	l.mu.RLock()
-	books := append([]book(nil), l.books...)
-	l.mu.RUnlock()
-	sort.SliceStable(books, func(i, j int) bool { return books[i].Articles < books[j].Articles })
+// probeSpeed reads 4 KB at 24 random places in the largest archive and returns the middle time.
+// The archive is far bigger than any memory cache, so these are real reads from the drive: a
+// spinning hard drive has to move its head for each one (about 10 to 20 ms), while a USB stick
+// or SSD answers in about a millisecond or less.
+func probeSpeed(files []string) time.Duration {
+	var path string
+	var size int64
+	for _, f := range files {
+		if st, err := os.Stat(f); err == nil && st.Size() > size {
+			path, size = f, st.Size()
+		}
+	}
+	if size < 1<<30 {
+		return 0 // too small to get past the cache
+	}
+	fh, err := os.Open(path)
+	if err != nil {
+		return 0
+	}
+	defer fh.Close()
+	buf := make([]byte, 4096)
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
 	var times []time.Duration
-	for _, b := range books[:min(12, len(books))] {
-		if ctx.Err() != nil {
+	for i := 0; i < 24; i++ {
+		off := rng.Int63n(size-4096) &^ 4095
+		t := time.Now()
+		if _, err := fh.ReadAt(buf, off); err != nil {
 			return 0
 		}
-		pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-		t := time.Now()
-		_, _ = l.fullText(pctx, b, "rope knot", 1)
 		times = append(times, time.Since(t))
-		cancel()
-	}
-	if len(times) == 0 {
-		return 0
 	}
 	sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
 	return times[len(times)/2]

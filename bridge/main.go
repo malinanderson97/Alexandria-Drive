@@ -227,11 +227,12 @@ func main() {
 					time.Sleep(time.Second)
 				}
 				if !parallelSet && len(lib.books) >= 6 {
-					if d := lib.probeSpeed(ctx); d > 0 && d < 250*time.Millisecond {
+					ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
+					if d := probeSpeed(zims); d > 0 && d < 4*time.Millisecond {
 						lib.parallel.Store(8)
-						log.Printf("Fast drive (%.0f ms per book): searching 8 books at once", float64(d.Milliseconds()))
+						log.Printf("Fast drive (%.1f ms per read): searching 8 books at once", ms(d))
 					} else if d > 0 {
-						log.Printf("Slow drive, probably a spinning hard drive (%.0f ms per book): searching %d books at once", float64(d.Milliseconds()), lib.parallel.Load())
+						log.Printf("Slow drive, probably a spinning hard drive (%.1f ms per read): searching %d books at once", ms(d), lib.parallel.Load())
 					}
 				}
 			}
