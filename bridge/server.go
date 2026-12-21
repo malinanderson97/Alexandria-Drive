@@ -39,7 +39,23 @@ type server struct {
 func newServer(c config, lib *library, ai *llm) *server {
 	s := &server{cfg: c, lib: lib, ai: ai, mux: http.NewServeMux(), articles: 4, excerpt: 1500}
 	ui, _ := fs.Sub(uiFiles, "ui")
-	s.mux.Handle("/", http.FileServer(http.FS(ui)))
+	files := http.FileServer(http.FS(ui))
+	s.mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		// Never let the browser keep an old copy of the page (see below).
+		w.Header().Set("Cache-Control", "no-store")
+		files.ServeHTTP(w, r)
+	})
+	// Without the bridge, the kit runs llama-server's own chat page on this same port, and the
+	// browser may keep that page in its cache. If it shows the old page, its requests land here:
+	// pass them on to llama-server so it still works, and tell the browser to drop its cache so
+	// the next reload shows the library chat.
+	llamaProxy := newKiwixProxy(ai.base)
+	for _, p := range []string{"/props", "/v1/", "/slots", "/models", "/completion", "/tokenize", "/detokenize", "/apply-template"} {
+		s.mux.HandleFunc(p, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Clear-Site-Data", `"cache"`)
+			llamaProxy.ServeHTTP(w, r)
+		})
+	}
 	s.mux.HandleFunc("/api/status", s.status)
 	s.mux.HandleFunc("/api/chat", s.chat)
 	s.mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
