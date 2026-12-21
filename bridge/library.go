@@ -22,7 +22,7 @@ import (
 type library struct {
 	base     string
 	client   *http.Client
-	parallel int           // books searched at once
+	parallel atomic.Int32  // books searched at once
 	budget   time.Duration // time limit for one search across all books
 	warm     atomic.Bool
 	mu       sync.RWMutex
@@ -47,7 +47,9 @@ type hit struct {
 }
 
 func newLibrary(base string) *library {
-	return &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, parallel: 3, budget: 8 * time.Second}
+	l := &library{base: base, client: &http.Client{Timeout: 60 * time.Second}, budget: 8 * time.Second}
+	l.parallel.Store(3)
+	return l
 }
 
 func (l *library) available() bool {
@@ -189,7 +191,7 @@ func (l *library) search(ctx context.Context, terms []string, question string, m
 		}
 	}
 	close(queue)
-	for w := 0; w < max(1, l.parallel); w++ {
+	for w := 0; w < max(1, int(l.parallel.Load())); w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -504,6 +506,32 @@ func (l *library) warmUp(ctx context.Context) {
 		cancel()
 	}
 	l.warm.Store(true)
+}
+
+// probeSpeed times one fresh search in each of up to 12 books, one at a time, and returns the
+// middle time. A spinning hard drive has to move its head for every read, so it takes about a
+// second or more per book; a USB stick or SSD answers in a small fraction of that.
+func (l *library) probeSpeed(ctx context.Context) time.Duration {
+	l.mu.RLock()
+	books := append([]book(nil), l.books...)
+	l.mu.RUnlock()
+	sort.SliceStable(books, func(i, j int) bool { return books[i].Articles < books[j].Articles })
+	var times []time.Duration
+	for _, b := range books[:min(12, len(books))] {
+		if ctx.Err() != nil {
+			return 0
+		}
+		pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		t := time.Now()
+		_, _ = l.fullText(pctx, b, "rope knot", 1)
+		times = append(times, time.Since(t))
+		cancel()
+	}
+	if len(times) == 0 {
+		return 0
+	}
+	sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
+	return times[len(times)/2]
 }
 
 // prioritise puts the broadest, most useful books first, so they are searched even if the time

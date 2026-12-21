@@ -188,7 +188,13 @@ func main() {
 	}
 
 	lib := newLibrary(kiwixBase)
-	lib.parallel = max(1, c.searchParallel)
+	lib.parallel.Store(int32(max(1, c.searchParallel)))
+	parallelSet := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "search-parallel" {
+			parallelSet = true
+		}
+	})
 	lib.budget = time.Duration(max(2, c.searchBudget)) * time.Second
 	ai := &llm{base: llamaBase}
 	srv := newServer(c, lib, ai)
@@ -214,6 +220,20 @@ func main() {
 				t := time.Now()
 				lib.warmUp(ctx)
 				log.Printf("Library search index warmed up in %.0fs", time.Since(t).Seconds())
+				// Once the AI model has loaded (it reads from the same drive), check how fast the
+				// drive is. Fast drives (USB sticks, SSDs) search more books at once; spinning hard
+				// drives keep the gentle default so the disk doesn't thrash.
+				for !srv.ready.Load() && ctx.Err() == nil {
+					time.Sleep(time.Second)
+				}
+				if !parallelSet && len(lib.books) >= 6 {
+					if d := lib.probeSpeed(ctx); d > 0 && d < 250*time.Millisecond {
+						lib.parallel.Store(8)
+						log.Printf("Fast drive (%.0f ms per book): searching 8 books at once", float64(d.Milliseconds()))
+					} else if d > 0 {
+						log.Printf("Slow drive, probably a spinning hard drive (%.0f ms per book): searching %d books at once", float64(d.Milliseconds()), lib.parallel.Load())
+					}
+				}
 			}
 		}
 	}()
