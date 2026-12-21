@@ -53,6 +53,14 @@ function Read-Tsv($path) {
         [pscustomobject]$o
     }
 }
+# Release files come back as raw bytes, not text, so save them and read the file.
+function Get-Text($url) {
+    $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".txt")
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+        return [IO.File]::ReadAllText($tmp)
+    } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+}
 function Get-Zip($url, $dest) {
     $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".zip")
     Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
@@ -136,6 +144,19 @@ if ($todo -gt $free) {
     Say "  Not enough free space. Use a bigger drive, or pick a smaller kit / fewer parts." Red
     if (-not $PlanOnly) { Read-Host "  Press Enter to close"; exit 1 }
 }
+# FAT32 can't hold a file over 4 GB, and Wikipedia and the AI models are bigger than that.
+$fs = ""
+try { $fs = (Get-Volume -DriveLetter $drive.Name -ErrorAction Stop).FileSystem } catch { }
+$big = @($libList + $modelList | Where-Object { [int64]$_.size_bytes -ge 4GB })
+if ($fs -match "^FAT(32)?$" -and $big.Count -gt 0) {
+    Say ""
+    Say "  This drive is formatted as $fs, which can't hold files over 4 GB." Red
+    Say "  Wikipedia and the AI models are bigger than that, so the kit won't fit as it is." Red
+    Say "  Reformat the drive as exFAT (works on Windows, Mac and Linux) or NTFS, then run this again:" Red
+    Say "    File Explorer > right-click the drive > Format > File system: exFAT > Quick Format > Start" Red
+    Say "  Formatting erases everything on the drive, so copy off anything you want to keep first." Red
+    if (-not $PlanOnly) { Read-Host "  Press Enter to close"; exit 1 }
+}
 if ($PlanOnly) { exit 0 }
 Say ""
 if ((Ask "  Start downloading? Y/n" "y") -notmatch "^[yY]") { exit 0 }
@@ -156,17 +177,39 @@ if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Pat
     Say "  Getting llama.cpp (runs the AI models)..."
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
     try {
-        # The newest release doesn't always have every build yet, so take the newest one that does.
-        $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20" -Headers @{ "User-Agent" = "doomsday-kit" }
-        $rel = $null; $asset = $null
-        foreach ($r in $releases) {
-            if ($r.draft -or $r.prerelease) { continue }
-            $a = $r.assets | Where-Object { $_.name -match "bin-win-cpu-$arch\.zip$" } | Select-Object -First 1
-            if ($a) { $rel = $r; $asset = $a; break }
+        # First choice: the copy carried by this kit's own release (checked with its checksum).
+        $got = $false
+        try {
+            $name = "llama.cpp-win-$arch.zip"
+            $line = (Get-Text "$BridgeRelease/llama.cpp.sha256") -split "`n" | Where-Object { $_ -match "\s$([regex]::Escape($name))\s" } | Select-Object -First 1
+            if ($line) {
+                $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".zip")
+                Invoke-WebRequest -Uri "$BridgeRelease/$name" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+                if ((Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower() -ne ($line -split "\s+")[0].ToLower()) { throw "checksum does not match" }
+                New-Item -ItemType Directory -Force -Path (Join-Path $Apps "llama.cpp") | Out-Null
+                Expand-Archive -LiteralPath $tmp -DestinationPath (Join-Path $Apps "llama.cpp") -Force
+                Remove-Item -LiteralPath $tmp -Force
+                Set-Content -Path (Join-Path $Apps "llama.cpp\VERSION.txt") -Value (($line -split "\s+")[2])
+                $got = $true
+            }
+        } catch { }
+        if (-not $got) {
+            # Otherwise llama.cpp's own releases. The newest doesn't always have every build yet,
+            # so take the newest one that does.
+            $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30" -Headers @{ "User-Agent" = "doomsday-kit" }
+            $rel = $null; $asset = $null
+            foreach ($pat in @("bin-win-cpu-$arch\.zip$", "win.*cpu.*$arch.*\.zip$", "win.*$arch.*cpu.*\.zip$", "bin-win-$arch\.zip$")) {
+                foreach ($r in $releases) {
+                    if ($r.draft -or $r.prerelease) { continue }
+                    $a = $r.assets | Where-Object { $_.name -match $pat -and $_.name -notmatch "cuda|cudart|hip|rocm|sycl|vulkan|opencl|kompute" } | Select-Object -First 1
+                    if ($a) { $rel = $r; $asset = $a; break }
+                }
+                if ($asset) { break }
+            }
+            if (-not $asset) { throw "no Windows CPU build found" }
+            Get-Zip $asset.browser_download_url (Join-Path $Apps "llama.cpp")
+            Set-Content -Path (Join-Path $Apps "llama.cpp\VERSION.txt") -Value "$($rel.tag_name) $($asset.name)"
         }
-        if (-not $asset) { throw "no Windows CPU build in the last 20 releases" }
-        Get-Zip $asset.browser_download_url (Join-Path $Apps "llama.cpp")
-        Set-Content -Path (Join-Path $Apps "llama.cpp\VERSION.txt") -Value "$($rel.tag_name) $($asset.name)"
     } catch {
         Say "  Could not get llama.cpp: $_" Red
         Say "  Download the Windows CPU zip from https://github.com/ggml-org/llama.cpp/releases and unzip it into apps\llama.cpp" Red
@@ -201,7 +244,7 @@ if ($wantAi -and $wantLib -and -not (Test-Path -LiteralPath (Join-Path $BridgeDi
     try {
         $tmp = Join-Path $env:TEMP ("doomsday-bridge-" + [guid]::NewGuid() + ".zip")
         Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
-        $want = ((Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip.sha256" -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }).Content -split "\s+")[0].ToLower()
+        $want = ((Get-Text "$BridgeRelease/doomsday-bridge.zip.sha256").Trim() -split "\s+")[0].ToLower()
         $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
         if ($want -ne $got) { throw "checksum does not match" }
         New-Item -ItemType Directory -Force -Path $BridgeDir | Out-Null
