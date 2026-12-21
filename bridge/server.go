@@ -128,7 +128,7 @@ func (s *server) chat(w http.ResponseWriter, r *http.Request) {
 		if len(terms) > 0 {
 			send("status", fmt.Sprintf("Searching %d books for: %s", s.lib.bookCount(), strings.Join(terms, " ")))
 			t1 := time.Now()
-			hits := s.lib.search(ctx, terms, s.articles)
+			hits := s.lib.search(ctx, terms, last.Content, s.articles)
 			timings["search"] = time.Since(t1).Seconds()
 			if len(hits) > 0 {
 				send("status", fmt.Sprintf("Reading %d articles...", len(hits)))

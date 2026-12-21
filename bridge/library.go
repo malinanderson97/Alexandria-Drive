@@ -144,7 +144,7 @@ func (l *library) get(ctx context.Context, path string) ([]byte, error) {
 // search runs the query against every book in parallel and returns the best articles overall.
 // Each book's own full-text index (Xapian) does the heavy lifting, so this stays fast even for
 // hundreds of GB: nothing is scanned, only looked up.
-func (l *library) search(ctx context.Context, terms []string, maxArticles int) []hit {
+func (l *library) search(ctx context.Context, terms []string, question string, maxArticles int) []hit {
 	l.mu.RLock()
 	books := append([]book(nil), l.books...)
 	l.mu.RUnlock()
@@ -170,9 +170,15 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 		all = append(all, h...)
 		mu.Unlock()
 	}
+	// Focused books on the question's subject (e.g. Interpersonal Skills Q&A for a dispute with a
+	// neighbour) join the core books, and the medical encyclopedias only count as core for
+	// medical questions.
+	words := subjectWords(terms, question)
+	medical := matchesAny(words, medicalStems)
+	focus := focusBooks(prioritise(books), words, 3)
 	queue := make(chan book, len(books))
 	for _, b := range prioritise(books) {
-		if isCore(b) {
+		if focus[b.Name] || (isCore(b) && (medical || !isMedical(b))) {
 			wg.Add(1)
 			go func(b book) {
 				defer wg.Done()
@@ -203,13 +209,21 @@ func (l *library) search(ctx context.Context, terms []string, maxArticles int) [
 		h.Score = 3.0 / float64(h.Rank+1)
 		title := strings.ToLower(h.Title)
 		snip := strings.ToLower(h.Snippet)
+		inTitle := 0
 		for _, t := range terms {
 			if strings.Contains(title, stemPrefix(t)) {
 				h.Score += 2
+				inTitle++
 			}
 			if strings.Contains(snip, stemPrefix(t)) {
 				h.Score += 0.5
 			}
+		}
+		if inTitle == 0 {
+			h.Score = max(0.01, h.Score-1.5) // no search word in the title: probably only mentions the subject
+		}
+		if focus[h.Book.Name] {
+			h.Score += 1 // a book on exactly this subject
 		}
 		phrase := strings.Join(terms[:min(2, len(terms))], " ")
 		if strings.EqualFold(strings.TrimSpace(h.Title), strings.Join(terms, " ")) || strings.EqualFold(strings.TrimSpace(h.Title), phrase) {
