@@ -34,6 +34,10 @@ jobs:
         run: |
           (cd bridge && go vet ./... && go test ./...)
           bash tools/build_bridge.sh "${{ github.event.inputs.tag || github.ref_name }}"
+      - name: Copy the newest llama.cpp CPU builds into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/mirror_llama.py dist
       - name: Build kit zips
         run: python3 tools/build_kits.py "${{ github.event.inputs.tag || github.ref_name }}"
       - name: Publish release
@@ -41,4 +45,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          gh release create "$TAG" dist/*.zip dist/doomsday-bridge.zip.sha256 --title "Doomsday kit $TAG" --notes-file kit/RELEASE_NOTES.md
+          gh release create "$TAG" $(ls dist/*.zip dist/*.tar.gz 2>/dev/null) dist/doomsday-bridge.zip.sha256 dist/llama.cpp.sha256 --title "Doomsday kit $TAG" --notes-file kit/RELEASE_NOTES.md

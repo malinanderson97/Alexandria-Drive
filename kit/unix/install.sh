@@ -119,6 +119,19 @@ if [ "$todo" -gt "$free" ]; then
   say "  Not enough free space. Use a bigger drive, or pick a smaller kit / fewer parts."
   [ "$PLAN" = 1 ] || exit 1
 fi
+# FAT32 can't hold a file over 4 GB, and Wikipedia and the AI models are bigger than that.
+fstype="$(stat -f -c %T "$ROOT" 2>/dev/null || true)"
+[ "$OS" = Darwin ] && fstype="$(diskutil info "$(df "$ROOT" | awk 'NR==2 {print $1}')" 2>/dev/null | awk -F: '/File System Personality/ {print $2}')"
+case "$fstype" in *msdos*|*vfat*|*FAT32*|*"MS-DOS"*)
+  if printf '%s\n%s\n' "$LIB_ROWS" "$MODEL_ROWS" | awk -F'\t' '{ for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/ && $i + 0 >= 4294967296) found = 1 } END { exit !found }'; then
+    say ""
+    say "  This drive is formatted as FAT32, which can't hold files over 4 GB."
+    say "  Wikipedia and the AI models are bigger than that, so the kit won't fit as it is."
+    say "  Reformat the drive as exFAT (works on Windows, Mac and Linux), then run this again."
+    say "  Formatting erases everything on the drive, so copy off anything you want to keep first."
+    [ "$PLAN" = 1 ] || exit 1
+  fi ;;
+esac
 [ "$PLAN" = 1 ] && exit 0
 say ""
 ask "  Start downloading? Y/n" y
@@ -170,13 +183,29 @@ unpack() {
 if [ "$WANT_AI" = 1 ] && ! find "$APPS/llama.cpp" -name llama-server -type f 2>/dev/null | grep -q .; then
   say "  Getting llama.cpp (runs the AI models)..."
   case "$OS-$ARCH" in
-    Darwin-arm64) pat='bin-macos-arm64\.(zip|tar\.gz)"' ;;
-    Darwin-*) pat='bin-macos-x64\.(zip|tar\.gz)"' ;;
-    Linux-aarch64|Linux-arm64) pat='bin-ubuntu-arm64\.(zip|tar\.gz)"' ;;
-    *) pat='bin-ubuntu-x64\.(zip|tar\.gz)"' ;;
+    Darwin-arm64) pat='bin-macos-arm64\.(zip|tar\.gz)"'; target=macos-arm64 ;;
+    Darwin-*) pat='bin-macos-x64\.(zip|tar\.gz)"'; target=macos-x64 ;;
+    Linux-aarch64|Linux-arm64) pat='bin-ubuntu-arm64\.(zip|tar\.gz)"'; target=ubuntu-arm64 ;;
+    *) pat='bin-ubuntu-x64\.(zip|tar\.gz)"'; target=ubuntu-x64 ;;
   esac
+  # First choice: the copy carried by this kit's own release (checked with its checksum).
+  KIT_REL="https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download"
+  tmp="$(mktemp -d)"
+  if fetch -o "$tmp/sums" "$KIT_REL/llama.cpp.sha256"; then
+    line="$(grep -E "  llama\.cpp-$target\.(zip|tar\.gz)  " "$tmp/sums" | head -1)"
+    name="$(printf '%s' "$line" | awk '{print $2}')"
+    if [ -n "$name" ] && fetch -o "$tmp/$name" "$KIT_REL/$name" \
+       && [ "$(sha256 "$tmp/$name")" = "$(printf '%s' "$line" | awk '{print $1}')" ] \
+       && unpack "$tmp/$name" "$APPS/llama.cpp"; then
+      printf '%s\n' "$line" | awk '{print $3}' > "$APPS/llama.cpp/VERSION.txt"
+    fi
+  fi
+  rm -rf "$tmp"
+
   # The newest release doesn't always have every build yet, so take the newest one that does.
-  url="$(fetch "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=20" | grep -o '"browser_download_url": *"[^"]*' | sed 's/.*"//' | grep -E "${pat%\"}$" | head -1)"
+  url=""
+  find "$APPS/llama.cpp" -name llama-server -type f 2>/dev/null | grep -q . ||
+  url="$(fetch "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30" | grep -o '"browser_download_url": *"[^"]*' | sed 's/.*"//' | grep -E "${pat%\"}$" | head -1)"
   if [ -n "$url" ]; then
     tmp="$(mktemp -d)"; f="$tmp/$(basename "$url")"
     if fetch -o "$f" "$url" && unpack "$f" "$APPS/llama.cpp"; then echo "$(basename "$url")" > "$APPS/llama.cpp/VERSION.txt"; fi
