@@ -37,3 +37,4 @@ service-account*.json
 .secrets
 *.tmp
 .claude/settings.local.json
+__pycache__/
