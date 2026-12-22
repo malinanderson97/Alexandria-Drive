@@ -1,4 +1,4 @@
-# Doomsday kit installer for Windows.
+# Alexandria Drive kit installer for Windows.
 # Downloads the Kiwix library, the AI models and the programs to run them into the folder this kit
 # was unzipped to. Everything comes straight from the original publishers (Kiwix, Hugging Face,
 # GitHub) and every file is checked against its published SHA-256 checksum.
@@ -55,15 +55,15 @@ function Read-Tsv($path) {
 }
 # Release files come back as raw bytes, not text, so save them and read the file.
 function Get-Text($url) {
-    $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".txt")
+    $tmp = Join-Path $env:TEMP ("alexandria-drive-" + [guid]::NewGuid() + ".txt")
     try {
-        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+        Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
         return [IO.File]::ReadAllText($tmp)
     } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
 }
 function Get-Zip($url, $dest) {
-    $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".zip")
-    Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+    $tmp = Join-Path $env:TEMP ("alexandria-drive-" + [guid]::NewGuid() + ".zip")
+    Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
     Expand-Archive -LiteralPath $tmp -DestinationPath $dest -Force
     Remove-Item -LiteralPath $tmp -Force
@@ -183,8 +183,8 @@ if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Pat
             $name = "llama.cpp-win-$arch.zip"
             $line = (Get-Text "$BridgeRelease/llama.cpp.sha256") -split "`n" | Where-Object { $_ -match "\s$([regex]::Escape($name))\s" } | Select-Object -First 1
             if ($line) {
-                $tmp = Join-Path $env:TEMP ("doomsday-" + [guid]::NewGuid() + ".zip")
-                Invoke-WebRequest -Uri "$BridgeRelease/$name" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+                $tmp = Join-Path $env:TEMP ("alexandria-drive-" + [guid]::NewGuid() + ".zip")
+                Invoke-WebRequest -Uri "$BridgeRelease/$name" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
                 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower() -ne ($line -split "\s+")[0].ToLower()) { throw "checksum does not match" }
                 New-Item -ItemType Directory -Force -Path (Join-Path $Apps "llama.cpp") | Out-Null
                 Expand-Archive -LiteralPath $tmp -DestinationPath (Join-Path $Apps "llama.cpp") -Force
@@ -196,7 +196,7 @@ if ($wantAi -and -not (Get-ChildItem -Recurse -Filter llama-server.exe (Join-Pat
         if (-not $got) {
             # Otherwise llama.cpp's own releases. The newest doesn't always have every build yet,
             # so take the newest one that does.
-            $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30" -Headers @{ "User-Agent" = "doomsday-kit" }
+            $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30" -Headers @{ "User-Agent" = "alexandria-drive-kit" }
             $rel = $null; $asset = $null
             foreach ($pat in @("bin-win-cpu-$arch\.zip$", "win.*cpu.*$arch.*\.zip$", "win.*$arch.*cpu.*\.zip$", "bin-win-$arch\.zip$")) {
                 foreach ($r in $releases) {
@@ -222,7 +222,7 @@ if ($wantLib -and -not (Get-ChildItem -Recurse -Filter kiwix-serve.exe (Join-Pat
     $urls = @()
     try {
         # Newest 64-bit Windows build from the release folder (there is no "latest" link for it)
-        $listing = (Invoke-WebRequest -Uri "$KiwixRelease/kiwix-tools/" -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }).Content
+        $listing = (Invoke-WebRequest -Uri "$KiwixRelease/kiwix-tools/" -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }).Content
         $newest = [regex]::Matches($listing, 'kiwix-tools_win-x86_64-([0-9.]+)\.zip"') |
             Sort-Object { [version]$_.Groups[1].Value } | Select-Object -Last 1
         if ($newest) { $urls += "$KiwixRelease/kiwix-tools/kiwix-tools_win-x86_64-$($newest.Groups[1].Value).zip" }
@@ -243,7 +243,7 @@ if ($wantAi -and $wantLib -and -not (Test-Path -LiteralPath (Join-Path $BridgeDi
     Say "  Getting the library search bridge (lets the AI search the library)..."
     try {
         $tmp = Join-Path $env:TEMP ("doomsday-bridge-" + [guid]::NewGuid() + ".zip")
-        Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+        Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
         $want = ((Get-Text "$BridgeRelease/doomsday-bridge.zip.sha256").Trim() -split "\s+")[0].ToLower()
         $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
         if ($want -ne $got) { throw "checksum does not match" }
@@ -266,7 +266,7 @@ if ($wantLib) {
             else {
                 New-Item -ItemType Directory -Force -Path $dir | Out-Null
                 $name = ($r.Url -split "/")[-1]
-                Invoke-WebRequest -Uri $r.Url -OutFile (Join-Path $dir $name) -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }
+                Invoke-WebRequest -Uri $r.Url -OutFile (Join-Path $dir $name) -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
             }
         } catch {
             Say "  Could not get the Kiwix reader for $($r.Dir): $_  (get it from https://kiwix.org/en/applications/)" Red
@@ -281,7 +281,7 @@ if ($wantLib) {
     Say "  Looking up the newest version of each archive in the Kiwix catalog..."
     $latest = @{}
     try {
-        $xml = (Invoke-WebRequest -Uri $Catalog -UseBasicParsing -Headers @{ "User-Agent" = "doomsday-kit" }).Content
+        $xml = (Invoke-WebRequest -Uri $Catalog -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }).Content
         foreach ($e in [regex]::Matches($xml, "<entry>(.*?)</entry>", "Singleline")) {
             $t = $e.Groups[1].Value
             $n = [regex]::Match($t, "<name>(.*?)</name>").Groups[1].Value

@@ -2,7 +2,7 @@ name: Release kits
 
 # Push a tag like v1.0 (or run this by hand from the Actions tab) to build the four kit zips
 # and the library search bridge, and publish them as a GitHub Release. Download links stay the same for every release:
-# https://github.com/<owner>/<repo>/releases/latest/download/doomsday-<kit>-kit.zip
+# https://github.com/<owner>/<repo>/releases/latest/download/alexandria-drive-<kit>-kit.zip
 on:
   push:
     tags: ["v*"]
@@ -45,4 +45,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          gh release create "$TAG" $(ls dist/*.zip dist/*.tar.gz 2>/dev/null) dist/doomsday-bridge.zip.sha256 dist/llama.cpp.sha256 --title "Doomsday kit $TAG" --notes-file kit/RELEASE_NOTES.md
+          gh release create "$TAG" $(ls dist/*.zip dist/*.tar.gz 2>/dev/null) dist/doomsday-bridge.zip.sha256 dist/llama.cpp.sha256 --title "Alexandria Drive $TAG" --notes-file kit/RELEASE_NOTES.md

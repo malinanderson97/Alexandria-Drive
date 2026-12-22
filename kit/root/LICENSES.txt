@@ -1,6 +1,6 @@
 LICENCES AND NOTICES
 ====================
-The Alexandria Drive kit scripts (the "Doomsday" project) (installer and launchers) are released under the MIT licence (see the end
+The Alexandria Drive kit scripts (installer and launchers) are released under the MIT licence (see the end
 of this file). The kit does not contain any of the archives, models or programs below: it downloads
 each one from its original publisher, and each stays under its own licence.
 

@@ -1,6 +1,6 @@
 **Alexandria Drive: a free, offline, searchable mega-library.** Built for an internet blackout: all the knowledge you'd need to survive and rebuild, saved on your own drive. The whole of Wikipedia, medical guides, a full survival guide and much more, compressed by Kiwix, with AI assistants that run entirely on your own computer and search it for you (including abliterated models). Free to download, so make a few copies. Website: https://malinanderson97.github.io/Alexandria-Drive/
 
-Pick the kit that fits your drive, unzip it onto the drive, and run the installer inside (`Install-Doomsday.cmd` on Windows, `Install-Doomsday.command` on Mac, `./install.sh` on Linux). The zip is tiny; the installer downloads everything from the original publishers (Kiwix and Hugging Face) and checks every file.
+Pick the kit that fits your drive, unzip it onto the drive, and run the installer inside (`Install-Alexandria-Drive.cmd` on Windows, `Install-Alexandria-Drive.command` on Mac, `./install.sh` on Linux). The zip is tiny; the installer downloads everything from the original publishers (Kiwix and Hugging Face) and checks every file.
 
 | Kit | Best for | What you get | Size | Drive |
 |---|---|---|---|---|

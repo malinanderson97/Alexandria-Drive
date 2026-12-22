@@ -4,7 +4,7 @@ $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $serve = Get-ChildItem -Recurse -Filter kiwix-serve.exe (Join-Path $Root "apps\kiwix-tools") -ErrorAction SilentlyContinue | Select-Object -First 1
 $zims = @(Get-ChildItem -LiteralPath (Join-Path $Root "kiwix\zim") -Filter *.zim -ErrorAction SilentlyContinue |
     Where-Object { -not (Test-Path ($_.FullName + ".aria2")) } | ForEach-Object { $_.FullName })
-if (-not $zims) { Write-Host "  No finished library archives yet. Run Install-Doomsday.cmd first." -ForegroundColor Red; Read-Host; exit 1 }
+if (-not $zims) { Write-Host "  No finished library archives yet. Run Install-Alexandria-Drive.cmd first." -ForegroundColor Red; Read-Host; exit 1 }
 if (-not $serve) {
     Write-Host "  kiwix-serve is missing. Install Kiwix desktop from https://kiwix.org/en/applications/" -ForegroundColor Red
     Write-Host "  and open the .zim files in $(Join-Path $Root 'kiwix\zim')"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Doomsday kit installer for macOS and Linux.
+# Alexandria Drive kit installer for macOS and Linux.
 # Downloads the Kiwix library, the AI models and the programs to run them into the folder this kit
 # was unzipped to. Everything comes straight from the original publishers (Kiwix, Hugging Face,
 # GitHub) and every file is checked against its published SHA-256 checksum.
@@ -16,7 +16,7 @@ MODELS="$ROOT/models"
 APPS="$ROOT/apps"
 LOGS="$ROOT/logs"
 CATALOG="https://opds.library.kiwix.org/catalog/v2/entries?count=10000"
-UA="doomsday-kit"
+UA="alexandria-drive-kit"
 
 KIT=""; PARTS=""; NOREF=""; YES=0; PLAN=0
 while [ $# -gt 0 ]; do
