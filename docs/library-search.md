@@ -17,18 +17,18 @@ The search itself takes a few seconds on a USB stick or SSD. Spinning hard drive
 
 ## The parts
 
-- `bridge/` is the source of `doomsday-bridge`, a small Go program with no dependencies. It starts `llama-server` (the AI) and `kiwix-serve` (the library) in the background, serves the chat page at http://127.0.0.1:8080, and does the search and reading. The library is also available at http://127.0.0.1:8080/library/.
-- `tools/build_bridge.sh` builds it for Windows, Mac and Linux (Intel and ARM, including the Raspberry Pi) into `dist/doomsday-bridge.zip`. The release workflow publishes that zip with its SHA-256 checksum, and the installers download it into `apps/doomsday-bridge`.
+- `bridge/` is the source of `alexandria-drive-bridge`, a small Go program with no dependencies. It starts `llama-server` (the AI) and `kiwix-serve` (the library) in the background, serves the chat page at http://127.0.0.1:8080, and does the search and reading. The library is also available at http://127.0.0.1:8080/library/.
+- `tools/build_bridge.sh` builds it for Windows, Mac and Linux (Intel and ARM, including the Raspberry Pi) into `dist/alexandria-drive-bridge.zip` (plus `doomsday-bridge.zip` with the old program names, for kits released before the rename). The release workflow publishes that zip with its SHA-256 checksum, and the installers download it into `apps/doomsday-bridge`.
 - If the bridge is missing, `start-ai-chat` falls back to the plain llama.cpp chat without library search.
 
 ## Running it by hand
 
 ```
-doomsday-bridge --root <Doomsday folder> --model <model.gguf> [--mmproj <mmproj.gguf>]
+alexandria-drive-bridge --root <Alexandria Drive folder> --model <model.gguf> [--mmproj <mmproj.gguf>]
                 [--zim-dir <folder>;<folder>] [--llama-server <path>] [--kiwix-serve <path>]
                 [--search-parallel 3] [--search-seconds 8]
 ```
 
 Drive speed is checked automatically at start-up, before anything else reads from the drive: 24 small reads at random places in the largest archive are timed (too far apart to come from the memory cache), and on a fast drive (USB stick or SSD, under 4 ms per read; a spinning hard drive takes 10 to 20 ms) 8 books are searched at once instead of 3. Spinning hard drives keep 3 so the disk doesn't thrash. Passing `--search-parallel` turns this off.
 
-`--help` lists every option. Archives that kiwix-serve can't open are skipped (`--skipInvalid`), so one damaged file doesn't stop the library. Logs from llama-server and kiwix-serve go to the system temp folder (`doomsday-llama-server.log`, `doomsday-kiwix-serve.log`).
+`--help` lists every option. Archives that kiwix-serve can't open are skipped (`--skipInvalid`), so one damaged file doesn't stop the library. Logs from llama-server and kiwix-serve go to the system temp folder (`alexandria-drive-llama-server.log`, `alexandria-drive-kiwix-serve.log`).

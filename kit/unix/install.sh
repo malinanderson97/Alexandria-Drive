@@ -242,12 +242,14 @@ fi
 # The library bridge lets the AI search the Kiwix library on this drive before it answers.
 # One zip holds the builds for Windows, Mac and Linux, so the drive works on any of them.
 BRIDGE_REL="https://github.com/malinanderson97/Alexandria-Drive/releases/latest/download"
-if [ "$WANT_AI" = 1 ] && [ "$WANT_LIB" = 1 ] && [ ! -f "$APPS/doomsday-bridge/doomsday-bridge-linux-amd64" ]; then
+# (Drives set up before the rename have it in apps/doomsday-bridge, which still works.)
+if [ "$WANT_AI" = 1 ] && [ "$WANT_LIB" = 1 ] && [ ! -f "$APPS/alexandria-drive-bridge/alexandria-drive-bridge-linux-amd64" ] \
+   && [ ! -f "$APPS/doomsday-bridge/doomsday-bridge-linux-amd64" ]; then
   say "  Getting the library search bridge (lets the AI search the library)..."
   tmp="$(mktemp -d)"
-  if fetch -o "$tmp/b.zip" "$BRIDGE_REL/doomsday-bridge.zip" && fetch -o "$tmp/b.sha" "$BRIDGE_REL/doomsday-bridge.zip.sha256" \
+  if fetch -o "$tmp/b.zip" "$BRIDGE_REL/alexandria-drive-bridge.zip" && fetch -o "$tmp/b.sha" "$BRIDGE_REL/alexandria-drive-bridge.zip.sha256" \
      && [ "$(sha256 "$tmp/b.zip")" = "$(cut -d' ' -f1 "$tmp/b.sha" | tr -d '\r\n' | tr 'A-F' 'a-f')" ]; then
-    unpack "$tmp/b.zip" "$APPS/doomsday-bridge" && chmod +x "$APPS"/doomsday-bridge/doomsday-bridge-* 2>/dev/null
+    unpack "$tmp/b.zip" "$APPS/alexandria-drive-bridge" && chmod +x "$APPS"/alexandria-drive-bridge/alexandria-drive-bridge-* 2>/dev/null
   else
     say "  Could not get the library search bridge. The AI chat still works, it just won't search"
     say "  the library. Run the installer again later."

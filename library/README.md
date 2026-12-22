@@ -1,6 +1,6 @@
 # Kiwix survival library
 
-The offline knowledge base for Doomsday: a set of Kiwix ZIM archives covering medicine, survival, food, repair, rebuilding and general reference.
+The offline knowledge base for Alexandria Drive: a set of Kiwix ZIM archives covering medicine, survival, food, repair, rebuilding and general reference.
 
 The full list, with sizes, the reason for each pick and direct download links, is in [`kiwix-survival-library.csv`](kiwix-survival-library.csv). Sizes and links come from the Kiwix catalog (`opds.library.kiwix.org`) as of 17 December 2026. Kiwix republishes archives regularly, so file names and sizes will drift.
 

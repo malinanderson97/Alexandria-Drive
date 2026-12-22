@@ -39,7 +39,9 @@ case "$(uname -s)-$(uname -m)" in
   Linux-aarch64|Linux-arm64) BR=linux-arm64 ;; Linux-armv7l|Linux-armv6l) BR=linux-arm ;;
   *) BR=linux-amd64 ;;
 esac
-BRIDGE="$ROOT/apps/doomsday-bridge/doomsday-bridge-$BR"
+BRIDGE="$ROOT/apps/alexandria-drive-bridge/alexandria-drive-bridge-$BR"
+# Drives set up before the rename have the bridge in apps/doomsday-bridge.
+[ -f "$BRIDGE" ] || BRIDGE="$ROOT/apps/doomsday-bridge/doomsday-bridge-$BR"
 if [ -f "$BRIDGE" ]; then
   chmod +x "$BRIDGE" 2>/dev/null
   [ "$(uname -s)" = Darwin ] && xattr -d com.apple.quarantine "$BRIDGE" 2>/dev/null
