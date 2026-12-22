@@ -1,4 +1,4 @@
-# Local AI models for the Doomsday kit
+# Local AI models for Alexandria Drive
 
 Dec 17, 2026 · @Malin
 

@@ -23,7 +23,7 @@ Full research write-up: [ai-model-research.md](ai-model-research.md)
 
 ## Using the Kiwix library
 
-- Built (December 2026): `doomsday-bridge` searches the ZIM files' built-in full-text index through the local kiwix-serve, reads the best articles and has the model answer with numbered sources. See [library-search.md](library-search.md).
+- Built (December 2026): `alexandria-drive-bridge` searches the ZIM files' built-in full-text index through the local kiwix-serve, reads the best articles and has the model answer with numbered sources. See [library-search.md](library-search.md).
 - No full vector embedding of Wikipedia (too big for a handheld). Maybe later: a small vector index over the most critical survival and first-aid material.
 - Expect slow answers: an informal test went from ~9 s to ~2 min per answer with lookup, but from 4/13 to 11/13 correct.
 

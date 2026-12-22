@@ -1,11 +1,11 @@
-// doomsday-bridge connects the local AI (llama.cpp) to the offline Kiwix library on the same drive.
+// alexandria-drive-bridge connects the local AI (llama.cpp) to the offline Kiwix library on the same drive.
 //
 // It starts llama-server and kiwix-serve in the background, then serves a chat page. For each
 // question it asks the AI for search words, searches the full-text index of every ZIM archive on
 // the drive (through kiwix-serve, never the internet), reads the best matching articles, and has
 // the AI answer from them with numbered sources you can click to open the article.
 //
-//	doomsday-bridge --root D:\Doomsday --model D:\Doomsday\models\gemma-4-E4B\gemma-4-E4B-it-Q4_K_M.gguf
+//	alexandria-drive-bridge --root D:\Alexandria-Drive --model D:\Alexandria-Drive\models\gemma-4-E4B\gemma-4-E4B-it-Q4_K_M.gguf
 package main
 
 import (
@@ -64,7 +64,7 @@ type config struct {
 
 func main() {
 	var c config
-	flag.StringVar(&c.root, "root", "", "Doomsday folder (holds apps, models and kiwix). Default: two folders up from this program")
+	flag.StringVar(&c.root, "root", "", "Alexandria Drive folder (holds apps, models and kiwix). Default: two folders up from this program")
 	flag.StringVar(&c.model, "model", "", "GGUF model file to load")
 	flag.StringVar(&c.mmproj, "mmproj", "", "optional vision projector (mmproj) file for the model")
 	flag.StringVar(&c.modelLabel, "label", "", "model name shown in the chat page")
@@ -85,14 +85,14 @@ func main() {
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("doomsday-bridge", version)
+		fmt.Println("alexandria-drive-bridge", version)
 		return
 	}
 	log.SetFlags(log.Ltime)
 
 	if c.root == "" {
 		if exe, err := os.Executable(); err == nil {
-			c.root = filepath.Dir(filepath.Dir(filepath.Dir(exe))) // ROOT/apps/doomsday-bridge/<exe>
+			c.root = filepath.Dir(filepath.Dir(filepath.Dir(exe))) // ROOT/apps/alexandria-drive-bridge/<exe>
 		}
 	}
 	if c.logDir == "" {
@@ -132,14 +132,14 @@ func main() {
 		default:
 			args := []string{"--address=127.0.0.1", "--port=" + strconv.Itoa(c.kiwixPort), "--urlRootLocation=/library", "--threads=8", "--skipInvalid"}
 			args = append(args, zims...)
-			cmd, err := startChild(serve, args, filepath.Join(c.logDir, "doomsday-kiwix-serve.log"))
+			cmd, err := startChild(serve, args, filepath.Join(c.logDir, "alexandria-drive-kiwix-serve.log"))
 			if err != nil {
 				log.Printf("Could not start kiwix-serve: %v", err)
 			} else {
 				children = append(children, cmd)
 				kiwixBase = fmt.Sprintf("http://127.0.0.1:%d", c.kiwixPort)
 				log.Printf("Library: %d archives", len(zims))
-				kiwixLog := filepath.Join(c.logDir, "doomsday-kiwix-serve.log")
+				kiwixLog := filepath.Join(c.logDir, "alexandria-drive-kiwix-serve.log")
 				go func() {
 					_ = cmd.Wait()
 					if ctx.Err() == nil {
@@ -173,7 +173,7 @@ func main() {
 		if c.threads > 0 {
 			args = append(args, "-t", strconv.Itoa(c.threads))
 		}
-		cmd, err := startChild(server, args, filepath.Join(c.logDir, "doomsday-llama-server.log"))
+		cmd, err := startChild(server, args, filepath.Join(c.logDir, "alexandria-drive-llama-server.log"))
 		if err != nil {
 			log.Fatalf("Could not start llama-server: %v", err)
 		}
@@ -182,7 +182,7 @@ func main() {
 		go func() {
 			_ = cmd.Wait()
 			if ctx.Err() == nil {
-				log.Printf("The AI program stopped. See %s", filepath.Join(c.logDir, "doomsday-llama-server.log"))
+				log.Printf("The AI program stopped. See %s", filepath.Join(c.logDir, "alexandria-drive-llama-server.log"))
 				stop()
 			}
 		}()

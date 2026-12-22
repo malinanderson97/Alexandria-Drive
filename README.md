@@ -50,7 +50,7 @@ Double-click the shortcut for your computer: `.cmd` on Windows, `.command` on a 
 
 ## About the project
 
-Alexandria Drive (developed in this repository as "Doomsday") also includes research for a future solar and hand-crank powered handheld computer to carry the kit. How the kits are built and published: [docs/download-kits.md](docs/download-kits.md).
+Alexandria Drive also includes research for a future solar and hand-crank powered handheld computer to carry the kit. How the kits are built and published: [docs/download-kits.md](docs/download-kits.md).
 
 ## Docs
 

@@ -238,13 +238,14 @@ if ($wantLib -and -not (Get-ChildItem -Recurse -Filter kiwix-serve.exe (Join-Pat
 
 # The library bridge lets the AI search the Kiwix library on this drive before it answers.
 # One zip holds the builds for Windows, Mac and Linux, so the drive works on any of them.
-$BridgeDir = Join-Path $Apps "doomsday-bridge"
-if ($wantAi -and $wantLib -and -not (Test-Path -LiteralPath (Join-Path $BridgeDir "doomsday-bridge-windows-amd64.exe"))) {
+$BridgeDir = Join-Path $Apps "alexandria-drive-bridge"
+$OldBridge = Join-Path $Apps "doomsday-bridge\doomsday-bridge-windows-amd64.exe" # drives set up before the rename
+if ($wantAi -and $wantLib -and -not (Test-Path -LiteralPath (Join-Path $BridgeDir "alexandria-drive-bridge-windows-amd64.exe")) -and -not (Test-Path -LiteralPath $OldBridge)) {
     Say "  Getting the library search bridge (lets the AI search the library)..."
     try {
-        $tmp = Join-Path $env:TEMP ("doomsday-bridge-" + [guid]::NewGuid() + ".zip")
-        Invoke-WebRequest -Uri "$BridgeRelease/doomsday-bridge.zip" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
-        $want = ((Get-Text "$BridgeRelease/doomsday-bridge.zip.sha256").Trim() -split "\s+")[0].ToLower()
+        $tmp = Join-Path $env:TEMP ("alexandria-drive-bridge-" + [guid]::NewGuid() + ".zip")
+        Invoke-WebRequest -Uri "$BridgeRelease/alexandria-drive-bridge.zip" -OutFile $tmp -UseBasicParsing -Headers @{ "User-Agent" = "alexandria-drive-kit" }
+        $want = ((Get-Text "$BridgeRelease/alexandria-drive-bridge.zip.sha256").Trim() -split "\s+")[0].ToLower()
         $got = (Get-FileHash -Algorithm SHA256 -LiteralPath $tmp).Hash.ToLower()
         if ($want -ne $got) { throw "checksum does not match" }
         New-Item -ItemType Directory -Force -Path $BridgeDir | Out-Null

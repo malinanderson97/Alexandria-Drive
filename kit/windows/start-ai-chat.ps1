@@ -37,9 +37,14 @@ if (-not $m) { Write-Host "  Not a valid choice."; Read-Host; exit 1 }
 
 # With the library bridge, the AI searches the Kiwix library on this drive before it answers.
 $bridgeArch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
-$bridge = Join-Path $Root "apps\doomsday-bridge\doomsday-bridge-windows-$bridgeArch.exe"
-if (-not (Test-Path -LiteralPath $bridge)) { $bridge = Join-Path $Root "apps\doomsday-bridge\doomsday-bridge-windows-amd64.exe" }
-if (Test-Path -LiteralPath $bridge) {
+# Newer installs use apps\alexandria-drive-bridge; drives set up before the rename have apps\doomsday-bridge.
+$bridge = ""
+foreach ($c in @("alexandria-drive-bridge\alexandria-drive-bridge-windows-$bridgeArch.exe", "alexandria-drive-bridge\alexandria-drive-bridge-windows-amd64.exe",
+                 "doomsday-bridge\doomsday-bridge-windows-$bridgeArch.exe", "doomsday-bridge\doomsday-bridge-windows-amd64.exe")) {
+    $p = Join-Path $Root "apps\$c"
+    if (Test-Path -LiteralPath $p) { $bridge = $p; break }
+}
+if ($bridge) {
     Write-Host ""
     Write-Host "  Loading $($m.Label) and your library. This can take a minute or two from a USB drive."
     Write-Host "  Your browser opens by itself at http://127.0.0.1:8080 when it's ready."
