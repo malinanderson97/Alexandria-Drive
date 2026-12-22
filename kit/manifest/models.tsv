@@ -1,4 +1,4 @@
-# Doomsday kit: AI models (GGUF). Tab separated. kits = which kits include it; abliterated models are only installed if the user opts in.
+# Alexandria Drive kit: AI models (GGUF). Tab separated. kits = which kits include it; abliterated models are only installed if the user opts in.
 num	folder	label	kits	abliterated	min_ram_gb	licence	role	repo	file	size_bytes	sha256
 1	gemma-4-E4B	Gemma 4 E4B (main, recommended)	handheld,base,everything	no	8	Apache-2.0	model	unsloth/gemma-4-E4B-it-GGUF	gemma-4-E4B-it-Q4_K_M.gguf	4977171584	85a896a047553e842f25297ee5b031d64ff30147d9c4af17b1e4b394cd1fab87
 1	gemma-4-E4B	Gemma 4 E4B (main, recommended)	handheld,base,everything	no	8	Apache-2.0	mmproj	unsloth/gemma-4-E4B-it-GGUF	mmproj-BF16.gguf	991552320	ee01cba03fd9c71ea2ea722225d24a84f72e7197714367e550ef705ef8851bc6

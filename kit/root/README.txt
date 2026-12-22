@@ -11,11 +11,11 @@ GitHub and Kiwix. Every file is checked against its published SHA-256 checksum.
 HOW TO INSTALL
 --------------
 1. Unzip this folder onto the drive you want to use (a USB drive or SSD is ideal).
-   Keep everything inside the Doomsday folder together.
-2. Windows: double-click Install-Doomsday.cmd
+   Keep everything inside the Alexandria-Drive folder together.
+2. Windows: double-click Install-Alexandria-Drive.cmd
    (If Windows says "Windows protected your PC", click "More info" then "Run anyway".)
    macOS:   macOS blocks downloaded files the first time ("could not verify..."). Either:
-            - open Terminal, type "bash " (with a space), drag Install-Doomsday.command into the
+            - open Terminal, type "bash " (with a space), drag Install-Alexandria-Drive.command into the
               window and press Return, or
             - click Done, then System Settings > Privacy & Security > Open Anyway > Open.
             If asked whether Terminal may access a removable volume, click Allow. After that, the

@@ -4,7 +4,7 @@ $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Models = Join-Path $Root "models"
 
 $server = Get-ChildItem -Recurse -Filter llama-server.exe (Join-Path $Root "apps\llama.cpp") -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $server) { Write-Host "  llama.cpp is not installed yet. Run Install-Doomsday.cmd first." -ForegroundColor Red; Read-Host; exit 1 }
+if (-not $server) { Write-Host "  llama.cpp is not installed yet. Run Install-Alexandria-Drive.cmd first." -ForegroundColor Red; Read-Host; exit 1 }
 
 $rows = Get-Content (Join-Path $Root "kit\manifest\models.tsv") -Encoding UTF8 | Where-Object { $_ -and -not $_.StartsWith("#") } | Select-Object -Skip 1
 $installed = @()
@@ -18,7 +18,7 @@ foreach ($r in $rows) {
         $installed += [pscustomobject]@{ Label = $f[2]; Abl = $f[4]; Ram = [int]$f[5]; Path = $path; Proj = $projPath }
     }
 }
-if (-not $installed) { Write-Host "  No AI models are installed yet. Run Install-Doomsday.cmd first." -ForegroundColor Red; Read-Host; exit 1 }
+if (-not $installed) { Write-Host "  No AI models are installed yet. Run Install-Alexandria-Drive.cmd first." -ForegroundColor Red; Read-Host; exit 1 }
 
 $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
 Write-Host ""
@@ -51,10 +51,10 @@ if (Test-Path -LiteralPath $bridge) {
     exit $LASTEXITCODE
 }
 
-# No bridge yet (run Install-Doomsday.cmd again to get it): plain chat without library search.
+# No bridge yet (run Install-Alexandria-Drive.cmd again to get it): plain chat without library search.
 Write-Host ""
 Write-Host "  Loading $($m.Label). This can take a minute or two from a USB drive."
-Write-Host "  (Library search is not installed. Run Install-Doomsday.cmd again to add it.)"
+Write-Host "  (Library search is not installed. Run Install-Alexandria-Drive.cmd again to add it.)"
 Write-Host "  Your browser opens by itself at http://127.0.0.1:8080 when it's ready."
 Write-Host "  Close this window to stop the AI."
 Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile", "-Command",

@@ -17,7 +17,7 @@ The free kits are small zips (about 20 KB each) that contain the installer, the 
 | `kit/manifest/models.tsv` | AI models: Hugging Face repo, file, size, SHA-256, which kits include them |
 | `kit/windows/` | PowerShell installer and launchers (run through the `.cmd` files) |
 | `kit/unix/` | Bash installer and launchers for macOS and Linux |
-| `kit/root/` | Files at the top of each zip: `Install-Doomsday.cmd`, `README.txt`, `LICENSES.txt`, ... |
+| `kit/root/` | Files at the top of each zip: `Install-Alexandria-Drive.cmd`, `README.txt`, `LICENSES.txt`, ... |
 | `tools/update_library_manifest.py` | Rebuilds `library.tsv` from the Kiwix catalog and the picks in `library/` |
 | `tools/build_kits.py` | Builds `dist/doomsday-<kit>-kit.zip` |
 | `.github/workflows/release-kits.yml` | Builds and publishes the zips when a `v*` tag is pushed |

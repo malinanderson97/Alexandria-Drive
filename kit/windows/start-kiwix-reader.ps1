@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $app = Get-ChildItem -Recurse -Filter kiwix-desktop.exe (Join-Path $Root "apps\kiwix-reader\windows") -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $app) {
-    Write-Host "  The Kiwix reader is not installed yet. Run Install-Doomsday.cmd first," -ForegroundColor Red
+    Write-Host "  The Kiwix reader is not installed yet. Run Install-Alexandria-Drive.cmd first," -ForegroundColor Red
     Write-Host "  or use start-library.cmd to read the library in your browser."
     Read-Host; exit 1
 }
